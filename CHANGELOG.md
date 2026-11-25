@@ -41,6 +41,7 @@ needs a `## <version>` section here, or its build fails.
 - The JetBrains keymap has `⌘D` duplicate a line, `⌥⌘L` reformat and `⌘B` go to the definition.
 - `keybindings.json` wins over the keymap, and Vim mode works with any keymap.
 - **Keyboard Shortcuts** shows the keys of the chosen keymap.
+- Language servers that watch files pick up local workspace changes without reopening the folder.
 - Rename a file or folder right in its explorer row, as in VS Code, instead of in a dialog.
 - On macOS, `Enter` on a chosen file or folder renames it; `F2` does on every system.
 - On macOS, `⌘↓` keeps the chosen file open in a tab, as `Enter` did before.
