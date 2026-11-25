@@ -3,7 +3,7 @@
 The update window shows the section of the version it offers. Every release
 needs a `## <version>` section here, or its build fails.
 
-## Unreleased
+## 0.23.5
 
 - Mayoi comes with language servers for HTML, CSS, Svelte, Zig, Lua, Ruby, Elixir, Java, Kotlin, Swift and C#.
 - It also brings servers for Dart, Haskell, OCaml, Gleam, Erlang, Elm, Clojure, Scala, LaTeX and Typst.
