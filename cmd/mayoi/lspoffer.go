@@ -152,11 +152,17 @@ func programOnHost(ctx context.Context, root string, env, unset []string, name s
 		_, err := exec.LookPath(name)
 		return err == nil, true
 	}
-	var managed string
-	if dir, err := serversDir(ctx, root); err == nil {
-		managed = strings.Join(serverBins(root, dir), ":")
+	var cmd *exec.Cmd
+	var err error
+	if c, _, _ := remote.Lookup(root); c.Windows() {
+		cmd, err = c.FindProgram(env, unset, name)
+	} else {
+		var managed string
+		if dir, err := serversDir(ctx, root); err == nil {
+			managed = strings.Join(serverBins(root, dir), ":")
+		}
+		cmd, err = vfs.CommandEnvironment(root, env, unset, nil, "/bin/sh", "-c", programCheck, "sh", name, managed)
 	}
-	cmd, err := vfs.CommandEnvironment(root, env, unset, nil, "/bin/sh", "-c", programCheck, "sh", name, managed)
 	if err != nil {
 		return false, false
 	}
