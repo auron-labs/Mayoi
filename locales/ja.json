@@ -1546,6 +1546,8 @@
   "prefDescWordWrap": "長い行をエディターの端で折り返します。タブごとに変えることもできます。",
   "prefTitleCmdBackspaceDeletesLine": "Cmd+Backspace で行を削除",
   "prefDescCmdBackspaceDeletesLine": "macOS で Cmd+Backspace を押すと、カーソルまでではなく JetBrains と同じく行全体を削除します。",
+  "prefTitleColumnGuides": "桁ガイド",
+  "prefDescColumnGuides": "指定した桁に縦のガイドを表示し、行の長さの目安にします。例 [80, 120]。",
   "prefTitleTrimTrailingWhitespace": "行末の空白を削除",
   "prefDescTrimTrailingWhitespace": "保存時に行末のスペースとタブを削除します。Markdown の改行は残します。",
   "prefTitleTabSize": "タブ幅",
