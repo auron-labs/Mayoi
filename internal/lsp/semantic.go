@@ -126,7 +126,7 @@ func (c *Client) SemanticTokensOf(ctx context.Context, uri string) ([]SemanticTo
 		}
 	}
 	c.mu.Lock()
-	if _, open := c.versions[uri]; open {
+	if _, open := c.documents[uri]; open {
 		c.tokens[uri] = semanticState{out.ID, data}
 	}
 	c.mu.Unlock()
