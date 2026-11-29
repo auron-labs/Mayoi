@@ -79,3 +79,35 @@ Users can refresh one folder of the explorer, and what is read inside it, from i
 - Paths: `cmd/mayoi/sidebar.go`, `cmd/mayoi/explorermove.go`, `cmd/mayoi/explorerselect.go`, `cmd/mayoi/keymap.go`, `internal/workspace/tree.go`
 - Check: `go test ./internal/workspace -run TestRefreshInReadsAFolderAgain` and `go test ./cmd/mayoi -run 'Test(ExplorerRefreshesA|ExplorerDrag|ExplorerDeletes)'`
 - Upstream changes: keep the folder menu's **Refresh** and `Tree.RefreshIn`, and moves and deletes of every row chosen (`treePaths`, `outermost`, `trash`), when taking explorer or tree changes.
+
+## Updates and nightly builds from auron-labs
+
+Installed apps fetch updates from auron-labs/Mayoi, signed with the fork's own key, and every push to main publishes a tagged nightly release of all three systems, deleting older ones.
+
+- Paths: `mygo.json` (`updates`), `.github/workflows/nightly.yml`
+- Check: `grep -q '"github": "auron-labs/Mayoi"' mygo.json && grep -q 5gex8OoDd5wnb1uqEGFQbPFL1HLkzHe mygo.json`
+- Upstream changes: take version bumps and other `mygo.json` changes, but keep the `updates` key and repository.
+
+## Bundled language servers and Install
+
+Mayoi bundles servers for about 45 languages and tools, off until chosen. Linters and other companions are never offered as a file opens. Servers are looked for in `~/.mayoi/servers/bin` ahead of PATH, locally and on hosts, and the missing-server note's **Install** runs the server's install command or downloads its release binary there, then turns the plugin on.
+
+- Paths: `plugins/`, `cmd/mayoi/lspoffer.go`, `cmd/mayoi/lspdir.go`, `cmd/mayoi/lspinstall.go`, `cmd/mayoi/lspstatus.go`, `internal/plugin/manifest.go` (`companion`, `install`, `download`)
+- Check: `go test ./plugins` and `go test ./cmd/mayoi -run 'Test(OfferLanguageServer|OfferBundledServer|ManagedCommand|DownloadScript|InstallCommand|InstallServerFromNote|FailNoteInstalls)'`
+- Upstream changes: keep the bundled plugins, `companion`, `install` and `download` fields, and the servers folder on the search path; take upstream's own plugin changes onto the bundled manifests.
+
+## Language server editing features
+
+Language servers colour code with semantic tokens over the lexer's colours (`semanticHighlighting` turns it off), and provide Rename Symbol (F2, Shift+F6 in JetBrains), Code Actions, signature help as calls are typed, highlights of the name at the caret, and document symbols for the outline, breadcrumbs and Go to Symbol in File. Workspace edits apply to open documents as one undo step each and to other files on disk.
+
+- Paths: `internal/lsp/` (`semantic.go`, `edit.go`, `rename.go`, `codeaction.go`, `signature.go`, `highlight.go`, `symbols.go`, `lsptest/`), `cmd/mayoi/semantic.go`, `cmd/mayoi/lspedit.go`, `cmd/mayoi/lsprename.go`, `cmd/mayoi/lspactions.go`, `cmd/mayoi/signature.go`, `cmd/mayoi/lsphighlight.go`, `cmd/mayoi/lspsymbols.go`
+- Check: `go test ./internal/lsp/...` and `go test ./cmd/mayoi -run 'Test(Semantic|ApplyWorkspaceEdit|RenameSymbol|CodeActions|SignatureHelp|ServerHighlights|ServerSymbols)'`
+- Upstream changes: take upstream LSP client fixes and features while keeping the capabilities these advertise and their handlers; if upstream adds its own version of one, prefer upstream's when the checks still pass.
+
+## Repository tooling
+
+The fork pins its tools in `mise.toml` with hk hooks, golangci-lint, shellcheck, betterleaks and pinact configs.
+
+- Paths: `mise.toml`, `hk.pkl`, `.golangci.yml`, `.editorconfig`, `.shellcheckrc`, `.betterleaks.toml`, `.pinact.yaml`
+- Check: `mise ls --current` lists the pinned tools
+- Upstream changes: keep these files; take upstream changes elsewhere in the toolchain.
