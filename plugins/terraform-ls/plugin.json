@@ -11,7 +11,9 @@
     "languageServers": [
       { "id": "terraform-ls.server", "languages": ["terraform"], "command": "${settings.path}",
         "args": ["serve"],
-        "install": "go install github.com/hashicorp/terraform-ls@latest" }
+        "install": "go install github.com/hashicorp/terraform-ls@latest",
+        "download": { "url": "https://releases.hashicorp.com/terraform-ls/0.39.1/terraform-ls_0.39.1_{os}_{arch}.zip", "bin": "terraform-ls",
+          "arch": {"x86_64": "amd64", "aarch64": "arm64"} } }
     ]
   }
 }
