@@ -10,7 +10,8 @@
     },
     "languageServers": [
       { "id": "terraform-ls.server", "languages": ["terraform"], "command": "${settings.path}",
-        "args": ["serve"] }
+        "args": ["serve"],
+        "install": "go install github.com/hashicorp/terraform-ls@latest" }
     ]
   }
 }
