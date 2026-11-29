@@ -19,6 +19,8 @@ type pickItem struct {
 
 	// icon is the icon Icon names, found as the box opens.
 	icon *ui.SVG
+	// current marks the item that is in effect now, checked at its end.
+	current bool
 }
 
 // pluginPicker is the box a plugin's window.pick shows, found by label as
@@ -209,6 +211,9 @@ func (a *app) pluginPickRow(c *ui.Context, i int, m workspace.Match) {
 				ui.Text(c, it.Detail).FontSize(11.5).TextColor(p.muted).SingleLine()
 			}
 		})
+		if it.current {
+			ui.Icon(c, iconCheck).FontSize(14).TextColor(p.accent).Shrink(0)
+		}
 	})
 }
 

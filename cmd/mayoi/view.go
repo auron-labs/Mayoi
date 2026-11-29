@@ -21,7 +21,6 @@ import (
 	"github.com/egoist/mygo/ui"
 
 	"mayoi/internal/git"
-	"mayoi/internal/highlight"
 	"mayoi/internal/remote"
 	"mayoi/locales"
 )
@@ -1320,7 +1319,7 @@ func (a *app) statusFit(c *ui.Context, width float32) statusVisibility {
 			add(&v.schema, measure(label, false))
 		}
 		add(&v.indent, measure(d.indent.String(), false))
-		add(&v.language, measure(highlight.DisplayName(d.hl.Lexer()), false))
+		add(&v.language, measure(documentLanguageName(d.document), false))
 	}
 	if a.host.account() != "" {
 		used += syncStatusW
@@ -1658,7 +1657,7 @@ func (a *app) statusBar(c *ui.Context) {
 			}
 		})
 		if visible.language {
-			item("lang", highlight.DisplayName(d.hl.Lexer()), a.withKey(locales.LanguagePick(), "view.languageMode"), nil, a.openLanguagePicker)
+			item("lang", documentLanguageName(d.document), a.withKey(locales.LanguagePick(), "view.languageMode"), nil, a.openLanguagePicker)
 		}
 	})
 }

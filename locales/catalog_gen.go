@@ -644,16 +644,6 @@ func (msgs Messages) LanguageAutoDetect() string {
 	return Catalog.Format(msgs.locale, "languageAutoDetect", nil)
 }
 
-// LanguageCurrent says "{language}, current"
-// in the language the app shows.
-func LanguageCurrent(language string) string { return In(i18n.Locale()).LanguageCurrent(language) }
-
-// LanguageCurrent says "{language}, current"
-// in the language of msgs.
-func (msgs Messages) LanguageCurrent(language string) string {
-	return Catalog.Format(msgs.locale, "languageCurrent", map[string]any{"language": language})
-}
-
 // LanguageAssociate says "Configure File Association for “{glob}”…"
 // in the language the app shows.
 func LanguageAssociate(glob string) string { return In(i18n.Locale()).LanguageAssociate(glob) }

@@ -239,9 +239,7 @@ func TestSchemaFollowsTheLanguage(t *testing.T) {
 		t.Fatal("a schema for a file of no JSON")
 	}
 	a.setDocumentLanguage(d, nil, "json")
-	a.languageChanged(d)
 	hs.until("the file's schema in the status bar", func() bool { return slices.Contains(hs.tt.Texts(), "No Schema") })
 	a.setDocumentLanguage(d, nil, "yaml")
-	a.languageChanged(d)
 	hs.until("no schema in the status bar", func() bool { return !slices.Contains(hs.tt.Texts(), "No Schema") })
 }
