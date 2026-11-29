@@ -1064,7 +1064,7 @@ func sourceDefinitionMethod(s *lspServer, c *lsp.Client) string {
 // start.
 func (a *app) goToLocation(path string, loc lsp.Location) {
 	a.openFileAt(path, loc.Range.Start.Line, true)
-	if ed := a.activeEditor(); ed != nil && ed.path == path {
+	if ed := a.activeEditor(); ed != nil && sameDocumentPath(ed.path, path) {
 		// At the name, once the file is read, not the line's start.
 		ed.whenRead(func(ed *editor) {
 			at := posRune(ed.buf.Snapshot(), fromLSP(loc.Range.Start))
