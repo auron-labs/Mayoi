@@ -92,7 +92,7 @@ func TestLanguageServer(t *testing.T) {
 	if a.activeEditor() != d || len(a.docs) != 1 {
 		t.Fatal("server navigation duplicated the open document")
 	}
-	c := a.lspRunningFor(d.document).live()
+	c := a.lspRunningFor(d.document)[0].live()
 	if !c.IsOpen(serverURI(path)) || c.IsOpen(serverURI(target)) {
 		t.Fatal("path alias changed the LSP document identity")
 	}
