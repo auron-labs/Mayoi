@@ -16,45 +16,7 @@ needs a `## <version>` section here, or its build fails.
 - With Project Tabs, `Ctrl+R` and **File > Open Recent > More…** also list every open project.
 - On Windows, opening a remote folder whose project tab hasn't been shown yet shows that tab, not a new one.
 - A terminal's status pill goes away once the program that set it exits back to the shell.
-
-## 0.23.6
-
 - An untitled tab's language can be picked from the status bar too.
-- Choose Mayoi's icon in **Settings → Appearance → App Icon**: its own, or the new Amber.
-- The icon chosen shows at once and on each launch: in the Dock on macOS, on windows and the taskbar elsewhere.
-- Hover over underlined code to read and copy diagnostics alongside symbol documentation.
-- Fix typing or pasting into the previous file after switching files in an editable diff.
-- Fix staged deletions offering to edit a later file in the diff.
-- Fix shortcut chords inserting their keys into editable diff text.
-- Fix typing becoming unavailable after selecting or deleting all text in an editable diff.
-- Double-clicks select words and triple-clicks select lines in editable diffs; dragging extends by each.
-- Fix a bug blocking typing in files after the first with **Layout → One File at a Time**.
-- Enable `diffEditMode` to edit local **Changes** and **Untracked** diffs directly.
-- The **Edit** button toggles only this diff file; **Edit on Click** means no typing caret is placed yet.
-- **Toggle Line Comment** wraps JSX children in `{/* ... */}`, so React leaves them out of the page.
-- On Windows, `F12` and `Ctrl`-click now open definitions in WSL folders and on Linux SSH hosts.
-- On Windows, language server errors and warnings now show in WSL folders and on Linux SSH hosts.
-- Click the language in the status bar, or run `Change Language…`, to pick how a file or untitled tab is highlighted.
-- The language box opens on the current choice and offers **Auto Detect** to go back to the file name's language.
-- A chosen language moves the file to that language's server and drops the old server's problems.
-- A chosen language comes back with its tab after a restart; **Save As** goes back to Auto Detect.
-- **Git → Open File History** lists the commits that changed a file, each opening at that file.
-- A commit opened from a history shows only the files of its paths; **Only Selected Paths** in the diff shows the rest.
-- `diffHistoryOnly` turns that off, so the commit opens with every file of it.
-- **Open Folder History** lists the commits that changed anything under a folder.
-- **Open History** on several rows chosen in the Explorer lists the commits of any of them.
-- The chip of a history of several paths lists them when the pointer rests on it.
-- **Remote SSH** connects to Windows hosts running OpenSSH Server, through the PowerShell Windows comes with.
-- A Windows host's files, Git, search and language servers work as on Linux, and its terminals open PowerShell.
-- On a Windows host, `/` lists its drives and the folder box takes `C:\Users\me` as you type it.
-- A host that runs neither `sh` nor PowerShell now says why it can't connect, instead of "not connected".
-- Such a host is no longer retried forever; **Reconnect** tries it again.
-- A plugin theme can ship light and dark palettes under one entry with `darkPath`, following **Appearance**.
-- Set `columnGuides` to show vertical guides at chosen columns in the editor.
-- In a folder's settings, **Edit in settings.json** opens that folder's `.mayoi/settings.json`, not yours.
-
-## 0.23.5
-
 - Mayoi comes with language servers for HTML, CSS, Svelte, Zig, Lua, Ruby, Elixir, Java, Kotlin, Swift and C#.
 - It also brings servers for Dart, Haskell, OCaml, Gleam, Erlang, Elm, Clojure, Scala, LaTeX and Typst.
 - Dockerfile, Terraform, Nix, GraphQL, Biome, Tailwind CSS and marksman servers come with Mayoi too.
@@ -91,17 +53,6 @@ needs a `## <version>` section here, or its build fails.
 - The JetBrains keymap has `⌘D` duplicate a line, `⌥⌘L` reformat and `⌘B` go to the definition.
 - `keybindings.json` wins over the keymap, and Vim mode works with any keymap.
 - **Keyboard Shortcuts** shows the keys of the chosen keymap.
-- Switching between Live Preview and Reading View keeps the same passage in view, without a jump.
-- Language servers that watch files pick up local workspace changes without reopening the folder.
-- Rename a file or folder right in its explorer row, as in VS Code, instead of in a dialog.
-- On macOS, `Enter` on a chosen file or folder renames it; `F2` does on every system.
-- On macOS, `⌘↓` keeps the chosen file open in a tab, as `Enter` did before.
-- **Rename…** in the explorer's menu and **Rename File** in the command palette edit the name in place too.
-- `Escape` keeps the old name; clicking elsewhere keeps the new one, and a taken name shows why below.
-- The title of the Rename, New File and New Folder dialogs no longer wraps beside a long path.
-- **Toggle Line Comment** (`⌘/`) now works in JSON, GraphQL, Less and `.gitignore` files.
-- In CSS, HTML, XML and Markdown, **Toggle Line Comment** wraps each line in `/* */` or `<!-- -->`.
-- In Vue and Svelte files it comments a line as its script, style or markup part expects.
 - New built-in language servers for Bash, JSON, YAML (`rlsp-yaml`), TOML (`tombi`) and PHP (`phpantom_lsp`).
 - A built-in Ansible server, `gonsible`, serves playbooks, roles and inventories in place of the YAML server.
 - Ansible's `files` setting chooses which YAML files go to `gonsible`, by glob.
@@ -144,6 +95,55 @@ needs a `## <version>` section here, or its build fails.
 - **Go → Show Code Actions** (`⌘.`) lists the quick fixes and refactorings of the file's language servers.
 - Code actions fix the problems at the caret or selection, and the preferred fix comes first.
 - Language servers can change several files at once, such as an import fix or an organized import list.
+
+## 0.23.6
+
+- Choose Mayoi's icon in **Settings → Appearance → App Icon**: its own, or the new Amber.
+- The icon chosen shows at once and on each launch: in the Dock on macOS, on windows and the taskbar elsewhere.
+- Hover over underlined code to read and copy diagnostics alongside symbol documentation.
+- Fix typing or pasting into the previous file after switching files in an editable diff.
+- Fix staged deletions offering to edit a later file in the diff.
+- Fix shortcut chords inserting their keys into editable diff text.
+- Fix typing becoming unavailable after selecting or deleting all text in an editable diff.
+- Double-clicks select words and triple-clicks select lines in editable diffs; dragging extends by each.
+- Fix a bug blocking typing in files after the first with **Layout → One File at a Time**.
+- Enable `diffEditMode` to edit local **Changes** and **Untracked** diffs directly.
+- The **Edit** button toggles only this diff file; **Edit on Click** means no typing caret is placed yet.
+- **Toggle Line Comment** wraps JSX children in `{/* ... */}`, so React leaves them out of the page.
+- On Windows, `F12` and `Ctrl`-click now open definitions in WSL folders and on Linux SSH hosts.
+- On Windows, language server errors and warnings now show in WSL folders and on Linux SSH hosts.
+- Click the language in the status bar, or run `Change Language…`, to pick how a file or untitled tab is highlighted.
+- The language box opens on the current choice and offers **Auto Detect** to go back to the file name's language.
+- A chosen language moves the file to that language's server and drops the old server's problems.
+- A chosen language comes back with its tab after a restart; **Save As** goes back to Auto Detect.
+- **Git → Open File History** lists the commits that changed a file, each opening at that file.
+- A commit opened from a history shows only the files of its paths; **Only Selected Paths** in the diff shows the rest.
+- `diffHistoryOnly` turns that off, so the commit opens with every file of it.
+- **Open Folder History** lists the commits that changed anything under a folder.
+- **Open History** on several rows chosen in the Explorer lists the commits of any of them.
+- The chip of a history of several paths lists them when the pointer rests on it.
+- **Remote SSH** connects to Windows hosts running OpenSSH Server, through the PowerShell Windows comes with.
+- A Windows host's files, Git, search and language servers work as on Linux, and its terminals open PowerShell.
+- On a Windows host, `/` lists its drives and the folder box takes `C:\Users\me` as you type it.
+- A host that runs neither `sh` nor PowerShell now says why it can't connect, instead of "not connected".
+- Such a host is no longer retried forever; **Reconnect** tries it again.
+- A plugin theme can ship light and dark palettes under one entry with `darkPath`, following **Appearance**.
+- Set `columnGuides` to show vertical guides at chosen columns in the editor.
+- In a folder's settings, **Edit in settings.json** opens that folder's `.mayoi/settings.json`, not yours.
+
+## 0.23.5
+
+- Switching between Live Preview and Reading View keeps the same passage in view, without a jump.
+- Language servers that watch files pick up local workspace changes without reopening the folder.
+- Rename a file or folder right in its explorer row, as in VS Code, instead of in a dialog.
+- On macOS, `Enter` on a chosen file or folder renames it; `F2` does on every system.
+- On macOS, `⌘↓` keeps the chosen file open in a tab, as `Enter` did before.
+- **Rename…** in the explorer's menu and **Rename File** in the command palette edit the name in place too.
+- `Escape` keeps the old name; clicking elsewhere keeps the new one, and a taken name shows why below.
+- The title of the Rename, New File and New Folder dialogs no longer wraps beside a long path.
+- **Toggle Line Comment** (`⌘/`) now works in JSON, GraphQL, Less and `.gitignore` files.
+- In CSS, HTML, XML and Markdown, **Toggle Line Comment** wraps each line in `/* */` or `<!-- -->`.
+- In Vue and Svelte files it comments a line as its script, style or markup part expects.
 
 ## 0.23.4
 
