@@ -394,6 +394,17 @@ func TestAltClickAddsAndTakesCarets(t *testing.T) {
 	}
 }
 
+// An Alt double-click selects the word as one more selection.
+func TestAltDoubleClickAddsWord(t *testing.T) {
+	hs, d := editHarness(t, "a.txt", "one two\nthree four\n")
+	hs.place(d, 0, 0)
+	x, y := hs.textPoint(t, d, 1, 7)
+	hs.tt.ClickAtWith(ui.Alt, x, y)
+	hs.tt.ClickAtWith(ui.Alt, x, y)
+	hs.settle()
+	expectSpans(t, d, [2]int{0, 0}, [2]int{14, 18})
+}
+
 // Cmd-click still goes to a definition, and opens a note's link, rather
 // than adding a caret.
 func TestCmdClickKeepsGoingToDefinitions(t *testing.T) {

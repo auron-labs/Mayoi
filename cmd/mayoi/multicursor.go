@@ -1505,7 +1505,10 @@ func (a *app) multiPointer(d *editor, ev ui.InputEvent) bool {
 		line, lx := a.pointAt(d, ev.X, ev.Y)
 		snap := d.buf.Snapshot()
 		s, e := snap.LineRange(line)
-		if add {
+		if add && ev.Clicks == 2 {
+			at := s + a.runeAtX(snap.Slice(s, e), lx)
+			d.cmds = append(d.cmds, func(d *editor) { a.addWordAt(d, at) })
+		} else if add {
 			at := s + a.runeAtX(snap.Slice(s, e), lx)
 			d.mdrag = &multiDrag{anchor: at, to: at}
 			d.cmds = append(d.cmds, func(d *editor) { a.toggleCaret(d, at) })
@@ -1573,6 +1576,16 @@ func (a *app) dragTo(d *editor) {
 	all, p := d.spans()
 	all[p] = cursor{md.anchor, md.to, -1}
 	d.selectSpans(all, p, false)
+}
+
+// addWordAt selects the word at offset at as a selection of its own, for
+// an Alt double-click: the caret its first click added there joins it.
+func (a *app) addWordAt(d *editor, at int) {
+	from, to := wordAtCaret(d.buf.Snapshot(), at)
+	all, _ := d.spans()
+	d.column, d.added = nil, nil
+	all = append(all, cursor{from, to, -1})
+	d.selectSpans(all, len(all)-1, false)
 }
 
 // toggleCaret adds a caret at the primary at, or takes away the selection
