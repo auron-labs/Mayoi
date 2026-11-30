@@ -9,17 +9,6 @@ needs a `## <version>` section here, or its build fails.
 - `Alt` double-click on a word selects it as another cursor.
 - Right-click in code offers **Go to Definition** and **Find References** for the name clicked.
 - Installed plugins can be searched, and both plugin lists are sorted by name.
-- Fix symbol navigation opening duplicate tabs for Windows file paths with different casing.
-- **One File at a Time** diffs remember your last **Show Full Files** choice.
-- Fix rows of the GitHub checks popup growing taller and pushing others down on hover.
-- Quick open and search in files now find untracked files that only your global git excludes file ignores.
-- `terminalLinks` plugin commands get the clicked terminal's folder as `context.cwd` to resolve relative paths.
-- The editor and terminal font pickers now show all available font families.
-- **Only Show Monospaced Fonts** filters both pickers and keeps the selected family visible.
-- Remote Windows hosts show why a folder can't be read instead of PowerShell progress XML.
-- With Project Tabs, `Ctrl+R` and **File > Open Recent > More…** also list every open project.
-- On Windows, opening a remote folder whose project tab hasn't been shown yet shows that tab, not a new one.
-- A terminal's status pill goes away once the program that set it exits back to the shell.
 - An untitled tab's language can be picked from the status bar too.
 - Mayoi comes with language servers for HTML, CSS, Svelte, Zig, Lua, Ruby, Elixir, Java, Kotlin, Swift and C#.
 - It also brings servers for Dart, Haskell, OCaml, Gleam, Erlang, Elm, Clojure, Scala, LaTeX and Typst.
@@ -99,6 +88,18 @@ needs a `## <version>` section here, or its build fails.
 - **Go → Show Code Actions** (`⌘.`) lists the quick fixes and refactorings of the file's language servers.
 - Code actions fix the problems at the caret or selection, and the preferred fix comes first.
 - Language servers can change several files at once, such as an import fix or an organized import list.
+- Plugin commands under `editor/context` now show in the editor's right-click menu.
+- Fix symbol navigation opening duplicate tabs for Windows file paths with different casing.
+- **One File at a Time** diffs remember your last **Show Full Files** choice.
+- Fix rows of the GitHub checks popup growing taller and pushing others down on hover.
+- Quick open and search in files now find untracked files that only your global git excludes file ignores.
+- `terminalLinks` plugin commands get the clicked terminal's folder as `context.cwd` to resolve relative paths.
+- The editor and terminal font pickers now show all available font families.
+- **Only Show Monospaced Fonts** filters both pickers and keeps the selected family visible.
+- Remote Windows hosts show why a folder can't be read instead of PowerShell progress XML.
+- With Project Tabs, `Ctrl+R` and **File > Open Recent > More…** also list every open project.
+- On Windows, opening a remote folder whose project tab hasn't been shown yet shows that tab, not a new one.
+- A terminal's status pill goes away once the program that set it exits back to the shell.
 
 ## 0.23.6
 

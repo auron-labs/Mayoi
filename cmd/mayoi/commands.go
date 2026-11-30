@@ -957,7 +957,9 @@ func (a *app) populateUIMenu(m *ui.Menu, items []*mygo.MenuItem) {
 }
 
 // editorMenu is the editor's right-click menu: for code a language server
-// knows, where the name clicked is defined and used, then the edit items.
+// knows, where the name clicked is defined and used, then a plugin's
+// commands, then the area's own Cut, Copy, Paste and Select All, which
+// ContextMenu would otherwise hide.
 func (a *app) editorMenu(d *editor, m *ui.Menu) {
 	if len(a.serversFor(d.document)) > 0 {
 		for _, cmd := range a.commands() {
@@ -974,6 +976,7 @@ func (a *app) editorMenu(d *editor, m *ui.Menu) {
 		}
 		m.Separator()
 	}
+	a.pluginMenuItems(m, "editor/context", d.path, a.pluginContext("editor/context", d.document))
 	m.EditItems()
 }
 
