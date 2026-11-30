@@ -5,8 +5,92 @@ needs a `## <version>` section here, or its build fails.
 
 ## Unreleased
 
+- Moving or selecting by word stops after the punctuation that follows a word instead of skipping it.
+- `Alt` double-click on a word selects it as another cursor.
+- Right-click in code offers **Go to Definition** and **Find References** for the name clicked.
+- Installed plugins can be searched, and both plugin lists are sorted by name.
+- An untitled tab's language can be picked from the status bar too.
+- Mayoi comes with language servers for HTML, CSS, Svelte, Zig, Lua, Ruby, Elixir, Java, Kotlin, Swift and C#.
+- It also brings servers for Dart, Haskell, OCaml, Gleam, Erlang, Elm, Clojure, Scala, LaTeX and Typst.
+- Dockerfile, Terraform, Nix, GraphQL, Biome, Tailwind CSS and marksman servers come with Mayoi too.
+- Opening a file no longer offers a linter, such as Ruff or oxlint, in place of the language's own server.
+- Language servers colour parameters, types, functions and constants by what they are, over the usual colours.
+- A name a language server marks deprecated is struck through.
+- `semanticHighlighting` turns server colouring off, in **Settings → Editor**.
+- Typing `(` or `,` in a call shows its signature from the language server, with the parameter in use in bold.
+- A name at rest under the caret is marked where the language server finds it, such as one-letter names.
+- The symbols of a file in the breadcrumbs and **Go → Go to Symbol…** come from its language server, nested.
+- **Go → Show Signature Help** (`Shift+Cmd+Space`) shows the signature of the call at the caret.
+- Fix the caret disappearing after a keymap shortcut with `Cmd`, such as `Cmd+D` or `Cmd+Backspace`, on macOS.
+- Tabs of files with the same name show their folder in brackets, such as `index.ts (api)`.
+- Fix `Alt+Backspace` and `Alt+Delete` deleting past punctuation and across lines (`Ctrl` elsewhere).
+- The mouse back and forward buttons go through the navigation history in every pane.
+- `cmdBackspaceDeletesLine` makes `Cmd+Backspace` on macOS delete the whole line, as in JetBrains.
+- `fileAssociations` in `settings.json` sets the language of files by glob, as `{"*.foo": "yaml"}`.
+- A `fileAssociations` language decides highlighting and the language server, before a plugin's.
+- `languageServers` sets up custom language servers by language or file glob.
+- Custom language servers take priority and can replace a plugin's server by ID.
+- Tap `Shift` twice or choose **Go → Search Everywhere…** to find files by name and text.
+- Search Everywhere keeps the last query and can open all matches in Search.
+- Search Everywhere lists symbols and classes from the workspace, found by the running language servers.
+- Language servers installed by Mayoi are found in `~/.mayoi/servers/bin` before the path.
+- A language server that isn't installed offers **Install** in its note, which installs it on the folder's machine.
+- Rust, Python, PHP, Zig, LaTeX, Typst, Clojure, Biome, Terraform and marksman servers download from their releases.
+- A server turned on whose program is missing offers **Install** instead of **Restart**.
+- Install works on SSH and WSL folders, and keeps servers in `~/.mayoi/servers`.
+- Line comments, indentation, deletion and insertion act at every caret.
+- Up and Down move every caret through wrapped rows.
+- Hold `Alt` while dragging with the middle button to select a column.
+- **Settings → Editor → Keymap** switches Mayoi's shortcuts to VS Code's or JetBrains' keys, and applies at once.
+- The JetBrains keymap has `⇧⌘O` go to a file, `⌘O` to a symbol and `⇧⌘A` open the command palette.
+- The JetBrains keymap has `⌘D` duplicate a line, `⌥⌘L` reformat and `⌘B` go to the definition.
+- `keybindings.json` wins over the keymap, and Vim mode works with any keymap.
+- **Keyboard Shortcuts** shows the keys of the chosen keymap.
+- New built-in language servers for Bash, JSON, YAML (`rlsp-yaml`), TOML (`tombi`) and PHP (`phpantom_lsp`).
+- A built-in Ansible server, `gonsible`, serves playbooks, roles and inventories in place of the YAML server.
+- Ansible's `files` setting chooses which YAML files go to `gonsible`, by glob.
+- TypeScript now runs TypeScript 7's `tsc --lsp`; set `path` to `typescript-language-server` for 5 or 6.
+- An older `tsc` on the path says which version it is and how to install TypeScript 7.
+- Comments in `tsconfig.json`, `.jsonc` and VS Code's settings no longer show as JSON problems.
+- Python now runs Astral's `ty`; set `path` to `basedpyright-langserver` to keep basedpyright.
+- A built-in oxfmt formatter formats JavaScript, TypeScript, JSON, CSS, HTML, Vue, Markdown and GraphQL.
+- oxfmt uses the folder's own Prettier or Biome instead when the folder is set up for one.
+- A file can have several language servers at once, as a language's own and a linter beside it.
+- The problems, hovers and completions of each of a file's servers show together.
+- Go to Definition, the other jumps and **Format Document** use the first of a file's servers that can.
+- `languageServers` in `settings.json` now run beside the plugins' servers, unless one has the same `id`.
+- `"exclusive": true` keeps a file to that server, as Helm templates from the YAML server.
+- A built-in Ruff server shows Python's lint problems beside `ty`, and formats Python.
+- A built-in oxlint server shows lint problems in JavaScript, TypeScript, Vue and Svelte files.
+- In the JetBrains keymap, `⌃G` (`Alt+J` elsewhere) adds the next match of the word to the selections.
+- In the JetBrains keymap, `⌃⌘G` (`Ctrl+Alt+Shift+J` elsewhere) selects every match of the word.
+- **Go → Go Back** and the mouse back button now return to every file you switched away from.
+- **Go → Go Back** also returns from a jump of ten or more lines within a file, as Go to Line makes.
+- `Ctrl+Enter` breaks the line in find and replace, to find and replace text across lines.
+- Fix `Shift+Enter` in find adding a line to the file with the JetBrains keymap.
+- Click the language in the status bar or run **Change Language Mode…** to set the file's language.
+- The language picker can save a `fileAssociations` entry for the file's extension or name.
+- With the VS Code keymap, `Cmd+K M` opens the language picker.
+- JSON and YAML files get SchemaStore's schema by their names, downloaded once a day and kept offline.
+- The status bar shows a JSON or YAML file's schema; click it to choose another.
+- **Choose Schema…** in the command palette lists SchemaStore's schemas for the file, and No Schema.
+- `fileSchemas` in `settings.json` sets the schema of files by glob, over SchemaStore's.
+- Turn off `schemaStore` to download no schemas.
+- **Refresh** in a folder's menu in the explorer reads that folder again, with the folders open in it.
+- Dragging one of several chosen files and folders in the explorer moves them all, and they stay chosen.
+- Dropped on the editor, the chosen files open together.
+- **Move to Trash** and its key act on every chosen file and folder.
+- On an SSH host, **Delete Permanently…** deletes every chosen file and folder after one question.
+- **Go → Rename Symbol** (`F2`) renames a name through its language server, in every file that uses it.
+- Rename Symbol asks for the new name, and says how many files it changed when there was more than one.
+- Open files change as one undo step; the other files are written to disk.
+- `⇧F6` in the JetBrains keymap renames the symbol at the caret.
+- **Go → Show Code Actions** (`⌘.`) lists the quick fixes and refactorings of the file's language servers.
+- Code actions fix the problems at the caret or selection, and the preferred fix comes first.
+- Language servers can change several files at once, such as an import fix or an organized import list.
 - Code completions appear beside the caret while typing or with `⌃Space`.
 - Completing a package or symbol also applies imports supplied by its language server.
+- Language servers of a project stop when its last window or project tab closes, or its folder changes.
 
 ## 0.23.7
 
