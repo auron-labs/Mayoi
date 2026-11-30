@@ -844,6 +844,16 @@ func (a *app) editorKey(d *editor, ev ui.InputEvent) bool {
 			dir = -1
 		}
 		cmd = func(d *editor) { a.deleteSpans(d, moveWord, dir) }
+	case (ev.Key == ui.KeyLeft || ev.Key == ui.KeyRight) && (m == wordKey() || m == wordKey()|ui.Shift):
+		// The toolkit's word move skips punctuation to the end of the next
+		// word; this one stops after the run of punctuation, as with
+		// several selections.
+		dir := 1
+		if ev.Key == ui.KeyLeft {
+			dir = -1
+		}
+		extend := m&ui.Shift != 0
+		cmd = func(d *editor) { a.moveSpans(d, moveWord, dir, extend) }
 	case ev.Key == ui.KeyX && m == cmdKey:
 		cmd = a.cut
 	case ev.Key == ui.KeyA && m == cmdKey:

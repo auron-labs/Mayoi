@@ -617,3 +617,15 @@ func TestCaretsGoAlongWrappedRows(t *testing.T) {
 	hs.key(0, ui.KeyUp)
 	expectSpans(t, d, [2]int{0, 0}, [2]int{at, at})
 }
+
+func TestWordStepStopsAfterPunctuation(t *testing.T) {
+	b := ui.NewTextBuffer(`["my-item", "my-next-item"]`)
+	snap := b.Snapshot()
+	// After my-item, the closing quote and comma are one step.
+	if got := wordStep(snap, 9, 1); got != 11 {
+		t.Fatalf("step right from 9 went to %d, want 11", got)
+	}
+	if got := wordStep(snap, 11, 1); got != 13 {
+		t.Fatalf("step right from 11 went to %d, want 13", got)
+	}
+}
