@@ -39,7 +39,7 @@ func TestCompletionEditsGopls(t *testing.T) {
 	}
 	hs.a.openFile(hs.path("main.go"), true)
 	d := hs.a.activeEditor()
-	hs.until("gopls ready", func() bool { return hs.a.lspRunningFor(d.document).live() != nil })
+	hs.until("gopls ready", func() bool { return hs.a.lspRunningFor(d.document)[0].live() != nil })
 	at := strings.Index(source, "htt\n") + 3
 	hs.place(d, at, at)
 	item := goplsPackageCompletion(t, hs, d)
@@ -63,7 +63,7 @@ func goplsPackageCompletion(t *testing.T, hs *harness, d *editor) lsp.Completion
 	t.Helper()
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
-	client := hs.a.lspRunningFor(d.document).live()
+	client := hs.a.lspRunningFor(d.document)[0].live()
 	uri := serverURI(d.path)
 	if _, err := client.OpenContext(ctx, uri, "go", d.buf.String()); err != nil {
 		t.Fatal(err)

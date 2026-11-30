@@ -37,8 +37,9 @@ func Serve(in io.Reader, out io.Writer) {
 		data, _ := json.Marshal(m)
 		fmt.Fprintf(out, "Content-Length: %d\r\n\r\n%s", len(data), data)
 	}
-	var initialize, document, navigation, configuration json.RawMessage
+	var initialize, document, navigation, configuration, completion json.RawMessage
 	var actionRequests []json.RawMessage
+	var completionRequests []json.RawMessage
 	var events []string
 	versions := map[string]int{}
 	savedTexts := map[string]string{}
@@ -57,9 +58,10 @@ func Serve(in io.Reader, out io.Writer) {
 			// modifiers' bits.
 			Words map[string][2]uint32 `json:"words"`
 		} `json:"semantic"`
-		FlatSymbols   bool   `json:"flatSymbols"`
-		SourceActions bool   `json:"sourceActions"`
-		ActionMode    string `json:"actionMode"`
+		FlatSymbols   bool            `json:"flatSymbols"`
+		SourceActions bool            `json:"sourceActions"`
+		ActionMode    string          `json:"actionMode"`
+		Completion    json.RawMessage `json:"completion"`
 	}
 	results := 0 // the semantic tokens answers made
 	previous := map[string][]uint32{}
@@ -130,7 +132,7 @@ func Serve(in io.Reader, out io.Writer) {
 				break
 			}
 			caps := map[string]any{
-				"hoverProvider": true, "definitionProvider": true, "completionProvider": map[string]any{},
+				"hoverProvider": true, "definitionProvider": true, "completionProvider": map[string]any{"triggerCharacters": []string{"."}},
 				"documentFormattingProvider": true, "textDocumentSync": 1,
 				"typeDefinitionProvider": map[string]any{}, "implementationProvider": true, "referencesProvider": true,
 				"workspaceSymbolProvider":   true,
@@ -253,8 +255,8 @@ func Serve(in io.Reader, out io.Writer) {
 			configuration = append(json.RawMessage(nil), m.Params...)
 		case "test/snapshot":
 			reply(map[string]any{"initialize": initialize, "document": document, "navigation": navigation,
-				"configuration": configuration, "languages": languages,
-				"codeActions": actionRequests, "events": events, "savedTexts": savedTexts})
+				"configuration": configuration, "completion": completion, "languages": languages,
+				"completionRequests": completionRequests, "codeActions": actionRequests, "events": events, "savedTexts": savedTexts})
 		case "textDocument/codeAction":
 			var p struct {
 				TextDocument struct{ URI string }
@@ -331,8 +333,17 @@ func Serve(in io.Reader, out io.Writer) {
 				late = nil
 			}
 			reply(nil)
+		case "test/setCompletions":
+			options.Completion = append(json.RawMessage(nil), m.Params...)
+			reply(nil)
 		case "textDocument/completion":
-			answer(map[string]any{"isIncomplete": false, "items": []any{map[string]any{"label": "println", "insertText": "println()"}}})
+			completion = append(json.RawMessage(nil), m.Params...)
+			completionRequests = append(completionRequests, append(json.RawMessage(nil), m.Params...))
+			if len(options.Completion) > 0 {
+				answer(options.Completion)
+			} else {
+				answer(map[string]any{"isIncomplete": false, "items": []any{map[string]any{"label": "println", "insertText": "println()"}}})
+			}
 		case "textDocument/formatting":
 			events = append(events, m.Method)
 			reply([]any{map[string]any{"range": map[string]any{

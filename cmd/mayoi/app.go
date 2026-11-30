@@ -430,9 +430,7 @@ type app struct {
 	asks                     []*confirm // the questions asked in the background, waiting their turn
 	signin                   *signin
 	diagram                  *diagramOverlay // a preview's diagram shown over the window
-	// completeAsked is the Complete Word last asked, as defAsked: each
-	// its own, so one does not drop another's answer.
-	completeAsked int
+	completion               completionSuggest
 	// sig is the signature help of the call being typed, and sigAsked the
 	// one last asked for, as defAsked.
 	sig      signatureHelp

@@ -1052,6 +1052,9 @@ language servers, and they work on SSH folders with nothing installed on the hos
   **Go → Show Hover** (⌘K ⌘I, Ctrl+K Ctrl+I on Windows and Linux) and **Selection → Complete Word** (⌃Space).
 - A file can have several servers, as a language's own and a linter: the problems, hovers and completions of each
   show, and the first that can goes to definitions and formats.
+- Typing a name offers completions beside the caret after a short pause; a server trigger such as `.` opens them
+  at once. Keep typing to narrow the list; ↑ ↓ choose, Enter or Tab accepts, and Esc closes it. **Complete Word**
+  (⌃Space) reopens the same list after dismissal or movement into existing code.
 - **Go → Go to Type Definition**, **Go to Source Definition**, **Go to Implementation** (⌘F12, Ctrl+F12 on Windows and
   Linux) and **Find References** (⇧F12) ask the server, when it supports them. References always open in a list.
 - **Go → Rename Symbol** (F2 in the editor; ⇧F6 in the JetBrains keymap) asks the server what is at the caret, asks for

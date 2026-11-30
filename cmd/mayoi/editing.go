@@ -678,6 +678,9 @@ func (a *app) swipeSideways(s *ui.ScrollState, ev ui.InputEvent) bool {
 // editorKey takes the keys of the editor that the app handles itself,
 // before its text area: they queue an edit for the next frame.
 func (a *app) editorKey(d *editor, ev ui.InputEvent) bool {
+	if ev.Kind == ui.InputPointerDown {
+		a.closeCompletion()
+	}
 	if a.swipeSideways(&d.hscroll, ev) {
 		return true
 	}
@@ -783,6 +786,9 @@ func (a *app) editorKey(d *editor, ev ui.InputEvent) bool {
 	// The suggestions of a wiki link being typed take the keys that
 	// choose among them.
 	if a.wikiKey(d, ev) {
+		return true
+	}
+	if a.completionKey(d, ev) {
 		return true
 	}
 	// Escape closes a hover first, and only it: in Vim's insert mode too.
