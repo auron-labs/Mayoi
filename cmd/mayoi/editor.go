@@ -364,6 +364,7 @@ func (a *app) editorView(c *ui.Context, d *editor) {
 			a.invalidate()
 			return true
 		})
+		area.ContextMenu(func(m *ui.Menu) { a.editorMenu(d, m) })
 		a.takeKeys(area, placeEditor, func(ev ui.InputEvent) bool {
 			switch ev.Kind {
 			case ui.InputPointerDown:

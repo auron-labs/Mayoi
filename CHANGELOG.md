@@ -6,6 +6,7 @@ needs a `## <version>` section here, or its build fails.
 ## Unreleased
 
 - Moving or selecting by word stops after the punctuation that follows a word instead of skipping it.
+- Right-click in code offers **Go to Definition** and **Find References** for the name clicked.
 - `Alt` double-click on a word selects it as another cursor.
 - Fix symbol navigation opening duplicate tabs for Windows file paths with different casing.
 - **One File at a Time** diffs remember your last **Show Full Files** choice.

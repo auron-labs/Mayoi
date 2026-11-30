@@ -956,6 +956,27 @@ func (a *app) populateUIMenu(m *ui.Menu, items []*mygo.MenuItem) {
 	}
 }
 
+// editorMenu is the editor's right-click menu: for code a language server
+// knows, where the name clicked is defined and used, then the edit items.
+func (a *app) editorMenu(d *editor, m *ui.Menu) {
+	if len(a.serversFor(d.document)) > 0 {
+		for _, cmd := range a.commands() {
+			if cmd.id != "go.definition" && cmd.id != "go.references" {
+				continue
+			}
+			item := m.Item(cmd.label)
+			if st, ok := keymap.ParseAccel(a.menuAccel(cmd)); ok {
+				item.Shortcut(st.Mods, st.Key)
+			}
+			if item.Chosen() {
+				a.post(cmd.run)
+			}
+		}
+		m.Separator()
+	}
+	m.EditItems()
+}
+
 // handleRole does a role of the titlebar's menu that has no command.
 func (a *app) handleRole(r mygo.MenuRole) {
 	h, ok := a.host.(*desktop)

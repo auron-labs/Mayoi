@@ -2,9 +2,12 @@ package main
 
 import (
 	"os"
+	"slices"
 	"testing"
 
 	"github.com/egoist/mygo/ui"
+
+	"mayoi/locales"
 )
 
 // ⌘K ⌘I shows the hover; pressed again it gives the card the arrows and
@@ -257,4 +260,44 @@ func TestVimDefinitionAndHover(t *testing.T) {
 	if a.hover != h || !h.focused || d.vim.mode != vimNormal {
 		t.Fatalf("K again: same card %v, focused %v, mode %v", a.hover == h, h.focused, d.vim.mode)
 	}
+}
+
+// A right-click on a name offers Find References for it, not for where
+// the caret was; text no server knows offers only the edit items.
+func TestEditorMenuFindsReferences(t *testing.T) {
+	hs := withFakeServer(t)
+	a := hs.a
+	path := hs.path("a.fake")
+	os.WriteFile(path, []byte("use one\ndef one\n"), 0o644)
+	a.openFile(path, true)
+	d := a.activeEditor()
+	serverUp(hs)
+
+	hs.place(d, 8, 8)
+	x, y := hs.textPoint(t, d, 0, 5)
+	hs.tt.RightClickAt(x, y)
+	hs.settle()
+	if menu := hs.tt.Menu(); !slices.Contains(menu, locales.CmdGoReferences()) || !slices.Contains(menu, locales.CmdGoDefinition()) {
+		t.Fatalf("menu = %q", menu)
+	}
+	if err := hs.tt.ChooseMenuItem(locales.CmdGoReferences()); err != nil {
+		t.Fatal(err)
+	}
+	hs.until("the references offered", func() bool { return a.pluginPick.open })
+	if items := a.pluginPick.items; len(items) != 1 || items[0].Label != "a.fake:2:5" {
+		t.Fatalf("references = %+v", items)
+	}
+	a.closePluginPicker(-1)
+
+	txt := hs.path("b.txt")
+	os.WriteFile(txt, []byte("plain\n"), 0o644)
+	a.openFile(txt, true)
+	hs.settle()
+	x, y = hs.textPoint(t, a.activeEditor(), 0, 1)
+	hs.tt.RightClickAt(x, y)
+	hs.settle()
+	if menu := hs.tt.Menu(); slices.Contains(menu, locales.CmdGoReferences()) || len(menu) == 0 {
+		t.Fatalf("menu of plain text = %q", menu)
+	}
+	hs.tt.CloseMenu()
 }
