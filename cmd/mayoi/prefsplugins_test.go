@@ -3,6 +3,7 @@ package main
 import (
 	"io/fs"
 	"os"
+	"slices"
 	"strings"
 	"testing"
 	"testing/fstest"
@@ -139,6 +140,24 @@ func TestPluginsPage(t *testing.T) {
 	}
 	ph.w.closeDetail()
 	ph.frames()
+
+	// The plugins and the index list by name, and the installed ones filter.
+	var titles, index []string
+	for _, it := range pg.items {
+		titles = append(titles, strings.ToLower(it.Title()))
+	}
+	for _, it := range pg.index {
+		index = append(index, it.title)
+	}
+	if !slices.IsSorted(titles) || !slices.Equal(index, []string{"ESLint", "git-blame", "Prettier"}) {
+		t.Errorf("plugins %q, index %q", titles, index)
+	}
+	pg.installedFilter = "BRACKETS"
+	ph.frames()
+	if !ph.pt.HasText("Rainbow Brackets") || ph.pt.HasText("broken") {
+		t.Errorf("the installed filter shows %q", ph.pt.Texts())
+	}
+	pg.installedFilter = ""
 
 	pg.filter = "LINT"
 	ph.frames()

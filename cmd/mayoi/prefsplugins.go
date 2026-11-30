@@ -40,6 +40,8 @@ type pluginsPage struct {
 	reading  bool
 	indexErr string
 	filter   string
+	// installedFilter is what the installed plugins are searched for.
+	installedFilter string
 	// shown are the entries of the index that match shownFor, the filter
 	// they were found for.
 	shown    []int
@@ -64,11 +66,11 @@ type pluginsPage struct {
 
 // pluginItem is an installed plugin as its row shows it: what is told of
 // it beside its manifest, worked out as the plugins change, not as each
-// frame draws.
+// frame draws, and what the filter looks in, lowercased once.
 type pluginItem struct {
 	*plugin.Plugin
-	initial, source string
-	fromGit         bool
+	initial, source, hay string
+	fromGit              bool
 }
 
 // indexItem is an entry of the index as its row shows it, and what the
@@ -104,9 +106,13 @@ func (w *prefsWindow) pluginItems() []pluginItem {
 		default:
 			it.source = locales.PluginsLocal()
 		}
+		it.hay = strings.ToLower(pl.Name + " " + pl.DisplayName + " " + pl.Description + " " + it.source)
 		pg.items[i] = it
 		pg.installed[pl.Name] = true
 	}
+	slices.SortStableFunc(pg.items, func(x, y pluginItem) int {
+		return strings.Compare(strings.ToLower(x.Title()), strings.ToLower(y.Title()))
+	})
 	pg.gen, pg.listed = gen, true
 	return pg.items
 }
@@ -176,9 +182,23 @@ func (w *prefsWindow) pluginsPane(c *ui.Context) {
 			w.card(c, "plugins-list", func() {
 				if len(items) == 0 {
 					w.emptyState(c, "plugins-none", iconPlug, locales.PluginsNone())
+					return
 				}
+				ui.Row(c).Padding(12, 16, 6, 16).Children(func() {
+					ui.SearchField(c.Key("plugins-installed-filter"), &pg.installedFilter).Grow(1).
+						Placeholder(locales.PluginsIndexFilter()).Label(locales.PluginsIndexFilter())
+				})
+				q := strings.ToLower(strings.TrimSpace(pg.installedFilter))
+				rule := false
 				for i := range items {
-					w.pluginRow(c, &items[i], i > 0)
+					if strings.Contains(items[i].hay, q) {
+						w.pluginRow(c, &items[i], rule)
+						rule = true
+					}
+				}
+				if !rule {
+					ui.Text(c.Key("installed-none"), locales.PluginsIndexNoMatch(strings.TrimSpace(pg.installedFilter))).FontSize(12).
+						TextColor(p.muted).Padding(18, 16, 22, 16).AlignSelf(ui.Center).Transition(revealFade)
 				}
 			})
 			if skipped := w.skippedPluginKeys(); len(skipped) > 0 {
@@ -872,6 +892,9 @@ func indexItems(entries []plugin.IndexEntry) []indexItem {
 		items[i] = indexItem{IndexEntry: e, title: title, initial: initial(title), source: repoName(e.Repository),
 			hay: strings.ToLower(e.Name + " " + e.DisplayName + " " + e.Description + " " + e.Author + " " + strings.Join(e.Tags, " "))}
 	}
+	slices.SortStableFunc(items, func(x, y indexItem) int {
+		return strings.Compare(strings.ToLower(x.title), strings.ToLower(y.title))
+	})
 	return items
 }
 
