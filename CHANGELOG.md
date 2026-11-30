@@ -88,6 +88,7 @@ needs a `## <version>` section here, or its build fails.
 - **Go → Show Code Actions** (`⌘.`) lists the quick fixes and refactorings of the file's language servers.
 - Code actions fix the problems at the caret or selection, and the preferred fix comes first.
 - Language servers can change several files at once, such as an import fix or an organized import list.
+- Jupyter notebooks (`.ipynb`) have a notebook icon in the Explorer and editor tabs.
 - On Windows, SSH terminals reconnect in the same tab and keep earlier output if only the terminal drops.
 - Plugin commands under `editor/context` now show in the editor's right-click menu.
 - Fix symbol navigation opening duplicate tabs for Windows file paths with different casing.
