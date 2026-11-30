@@ -93,11 +93,15 @@ func parameterURIs(method string) uriFields {
 		"textDocument/hover", "textDocument/definition", "textDocument/typeDefinition", "textDocument/implementation",
 		"textDocument/references", "textDocument/completion", "textDocument/formatting",
 		"textDocument/semanticTokens/full", "textDocument/semanticTokens/full/delta",
-		"textDocument/prepareRename", "textDocument/rename", "textDocument/codeAction", "textDocument/signatureHelp",
+		"textDocument/prepareRename", "textDocument/rename", "textDocument/signatureHelp",
 		"textDocument/documentHighlight", "textDocument/documentSymbol":
 		return documentURI
 	case "codeAction/resolve":
 		return uriFields{"edit": editURIs}
+	case "textDocument/codeAction":
+		return uriFields{"textDocument": {"uri": nil}, "context": {"diagnostics": {"*": {
+			"relatedInformation": {"*": {"location": {"uri": nil}}},
+		}}}}
 	case "textDocument/publishDiagnostics":
 		return uriFields{"uri": nil, "diagnostics": {"*": {
 			"relatedInformation": {"*": {"location": {"uri": nil}}},

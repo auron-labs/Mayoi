@@ -38,15 +38,15 @@ func TestApplyEdits(t *testing.T) {
 	at := func(line, char int) Position { return Position{line, char} }
 	text := "a😀b\nsecond\nthird"
 	got, err := ApplyEdits(text, []TextEdit{
-		{Range{at(0, 3), at(0, 4)}, "B"},
-		{Range{at(1, 0), at(1, 6)}, "2nd"},
-		{Range{at(2, 99), at(7, 0)}, "!"},
-		{Range{at(0, 0), at(0, 0)}, ">"},
+		{Range: Range{at(0, 3), at(0, 4)}, NewText: "B"},
+		{Range: Range{at(1, 0), at(1, 6)}, NewText: "2nd"},
+		{Range: Range{at(2, 99), at(7, 0)}, NewText: "!"},
+		{Range: Range{at(0, 0), at(0, 0)}, NewText: ">"},
 	})
 	if want := ">a😀B\n2nd\nthird!"; err != nil || got != want {
 		t.Fatalf("got %q, %v; want %q", got, err, want)
 	}
-	if _, err = ApplyEdits(text, []TextEdit{{Range{at(1, 0), at(1, 4)}, "x"}, {Range{at(1, 2), at(1, 5)}, "y"}}); err == nil {
+	if _, err = ApplyEdits(text, []TextEdit{{Range: Range{at(1, 0), at(1, 4)}, NewText: "x"}, {Range: Range{at(1, 2), at(1, 5)}, NewText: "y"}}); err == nil {
 		t.Fatal("overlapping edits were applied")
 	}
 }

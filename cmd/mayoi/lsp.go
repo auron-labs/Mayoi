@@ -666,15 +666,14 @@ func (a *app) lspDoc(event string, d *document) {
 		if c == nil {
 			continue // the server opens it as it starts
 		}
-		switch event {
-		case "save":
+		if text == nil {
+			t := d.buf.String()
+			text = &t
+		}
+		// A save syncs the text first, so didSave follows what was written.
+		c.Open(uri, languageOf(d), *text)
+		if event == "save" {
 			c.Saved(uri)
-		default:
-			if text == nil {
-				t := d.buf.String()
-				text = &t
-			}
-			c.Open(uri, languageOf(d), *text)
 		}
 	}
 	if event != "save" {
@@ -1262,7 +1261,6 @@ func (a *app) lspFormat(d *editor, limit time.Duration, then func()) bool {
 	if c == nil {
 		return false
 	}
-	c.Open(serverURI(d.path), languageOf(d.document), d.buf.String())
 	snap := d.buf.Snapshot()
 	version := snap.Version()
 	size, spaces := max(d.indent.size, 1), !d.indent.tabs
@@ -1270,10 +1268,15 @@ func (a *app) lspFormat(d *editor, limit time.Duration, then func()) bool {
 		size = tabWidth()
 	}
 	uri := serverURI(d.path)
+	language, text := languageOf(d.document), snap.String()
 	go func() {
 		ctx, cancel := context.WithTimeout(context.Background(), limit)
 		defer cancel()
-		edits, err := c.Format(ctx, uri, size, spaces)
+		_, err := c.OpenContext(ctx, uri, language, text)
+		var edits []lsp.TextEdit
+		if err == nil {
+			edits, err = c.Format(ctx, uri, size, spaces)
+		}
 		a.post(func() {
 			defer func() {
 				if then != nil {

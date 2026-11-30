@@ -38,6 +38,10 @@ func Serve(in io.Reader, out io.Writer) {
 		fmt.Fprintf(out, "Content-Length: %d\r\n\r\n%s", len(data), data)
 	}
 	var initialize, document, navigation, configuration json.RawMessage
+	var actionRequests []json.RawMessage
+	var events []string
+	versions := map[string]int{}
+	savedTexts := map[string]string{}
 	texts := map[string]string{} // by URI
 	languages := map[string]string{}
 	var late func()   // the answer held back
@@ -53,7 +57,9 @@ func Serve(in io.Reader, out io.Writer) {
 			// modifiers' bits.
 			Words map[string][2]uint32 `json:"words"`
 		} `json:"semantic"`
-		FlatSymbols bool `json:"flatSymbols"`
+		FlatSymbols   bool   `json:"flatSymbols"`
+		SourceActions bool   `json:"sourceActions"`
+		ActionMode    string `json:"actionMode"`
 	}
 	results := 0 // the semantic tokens answers made
 	previous := map[string][]uint32{}
@@ -138,6 +144,12 @@ func Serve(in io.Reader, out io.Writer) {
 				caps["semanticTokensProvider"] = map[string]any{"full": map[string]any{"delta": true}, "legend": map[string]any{
 					"tokenTypes": options.Semantic.Legend["types"], "tokenModifiers": options.Semantic.Legend["modifiers"]}}
 			}
+			if options.SourceActions {
+				caps["codeActionProvider"] = map[string]any{"codeActionKinds": []string{"source.organizeImports", "source.fixAll"}}
+				if options.ActionMode == "booleanCapability" {
+					caps["codeActionProvider"] = true
+				}
+			}
 			reply(map[string]any{"capabilities": caps})
 		case "textDocument/semanticTokens/full", "textDocument/semanticTokens/full/delta":
 			var p struct {
@@ -171,6 +183,7 @@ func Serve(in io.Reader, out io.Writer) {
 					URI      string `json:"uri"`
 					Text     string `json:"text"`
 					Language string `json:"languageId"`
+					Version  int    `json:"version"`
 				} `json:"textDocument"`
 				ContentChanges []struct {
 					Text string `json:"text"`
@@ -185,16 +198,25 @@ func Serve(in io.Reader, out io.Writer) {
 				text = p.ContentChanges[0].Text
 			}
 			texts[p.TextDocument.URI] = text
+			versions[p.TextDocument.URI] = p.TextDocument.Version
+			events = append(events, m.Method)
 			var diags []any
 			for i, line := range strings.Split(text, "\n") {
 				if at := strings.Index(line, options.Word); at >= 0 {
 					diags = append(diags, map[string]any{"range": map[string]any{
 						"start": map[string]any{"line": i, "character": at}, "end": map[string]any{"line": i, "character": at + len(options.Word)},
-					}, "severity": 1, "message": options.Word + " word", "source": "fake"})
+					}, "severity": 1, "message": options.Word + " word", "source": "fake", "data": map[string]any{"opaque": "kept"}})
 				}
 			}
-			send(map[string]any{"jsonrpc": "2.0", "method": "textDocument/publishDiagnostics",
-				"params": map[string]any{"uri": p.TextDocument.URI, "diagnostics": diags}})
+			if options.ActionMode != "noDiagnostics" {
+				send(map[string]any{"jsonrpc": "2.0", "method": "textDocument/publishDiagnostics",
+					"params": map[string]any{"uri": p.TextDocument.URI, "version": p.TextDocument.Version, "diagnostics": diags}})
+			}
+		case "textDocument/didSave":
+			var p struct{ TextDocument struct{ URI string } }
+			json.Unmarshal(m.Params, &p)
+			events = append(events, m.Method)
+			savedTexts[p.TextDocument.URI] = texts[p.TextDocument.URI]
 		case "textDocument/didClose":
 			var p struct{ TextDocument struct{ URI string } }
 			json.Unmarshal(m.Params, &p)
@@ -231,7 +253,37 @@ func Serve(in io.Reader, out io.Writer) {
 			configuration = append(json.RawMessage(nil), m.Params...)
 		case "test/snapshot":
 			reply(map[string]any{"initialize": initialize, "document": document, "navigation": navigation,
-				"configuration": configuration, "languages": languages})
+				"configuration": configuration, "languages": languages,
+				"codeActions": actionRequests, "events": events, "savedTexts": savedTexts})
+		case "textDocument/codeAction":
+			var p struct {
+				TextDocument struct{ URI string }
+				Context      struct {
+					Only        []string
+					Diagnostics []json.RawMessage
+				}
+			}
+			json.Unmarshal(m.Params, &p)
+			if len(p.Context.Only) == 0 {
+				reply(codeActions(m.Params))
+				break
+			}
+			actionRequests = append(actionRequests, append(json.RawMessage(nil), m.Params...))
+			kind := p.Context.Only[0]
+			events = append(events, kind)
+			if options.ActionMode == "noReply" {
+				break
+			}
+			if options.ActionMode == "error" {
+				send(map[string]any{"jsonrpc": "2.0", "id": *m.ID, "error": map[string]any{"code": -32603, "message": "action failed"}})
+				break
+			}
+			actions := fakeSourceActions(texts[p.TextDocument.URI], p.TextDocument.URI, versions[p.TextDocument.URI], kind, len(p.Context.Diagnostics) > 0, options.ActionMode)
+			if options.ActionMode == "late" && len(actionRequests) == 1 {
+				late = func() { reply(actions) }
+			} else {
+				reply(actions)
+			}
 		case "test/noReply":
 			// A response timeout must not disconnect an otherwise healthy client.
 		case "textDocument/definition":
@@ -282,6 +334,7 @@ func Serve(in io.Reader, out io.Writer) {
 		case "textDocument/completion":
 			answer(map[string]any{"isIncomplete": false, "items": []any{map[string]any{"label": "println", "insertText": "println()"}}})
 		case "textDocument/formatting":
+			events = append(events, m.Method)
 			reply([]any{map[string]any{"range": map[string]any{
 				"start": map[string]any{"line": 0, "character": 0}, "end": map[string]any{"line": 0, "character": 0}}, "newText": "// formatted\n"}})
 		case "textDocument/prepareRename":
@@ -293,8 +346,6 @@ func Serve(in io.Reader, out io.Writer) {
 			answer(map[string]any{"range": at, "placeholder": wordAt(texts, m.Params)})
 		case "textDocument/rename":
 			reply(rename(texts, rootDir(initialize), m.Params))
-		case "textDocument/codeAction":
-			reply(codeActions(m.Params))
 		case "codeAction/resolve":
 			var a map[string]any
 			json.Unmarshal(m.Params, &a)

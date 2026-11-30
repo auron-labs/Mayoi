@@ -53,8 +53,9 @@ type Diagnostic struct {
 
 // TextEdit replaces a range with text.
 type TextEdit struct {
-	Range   Range  `json:"range"`
-	NewText string `json:"newText"`
+	Range        Range  `json:"range"`
+	NewText      string `json:"newText"`
+	AnnotationID string `json:"annotationId,omitempty"`
 }
 
 // CompletionItem is a completion a server offers.
@@ -106,11 +107,6 @@ type Options struct {
 	Handlers   Handlers
 }
 
-type openDocument struct {
-	version        int
-	language, text string
-}
-
 // Client is a running server.
 type Client struct {
 	cmd  *exec.Cmd
@@ -130,22 +126,23 @@ type Client struct {
 		Commands                               []string
 		Experimental                           map[string]json.RawMessage
 		// Sync is the text document sync kind: 1 full, 2 incremental.
-		Sync int
+		Sync            int
+		CodeActionKinds []string
 	}
 	semantic semanticProvider
 	// tokens are the semantic tokens last answered, by document URI.
 	tokens map[string]semanticState
 
-	wonce   sync.Once
-	writing chan struct{} // one frame writer; acquiring it can be cancelled
-	mu      sync.Mutex
-	seq     int
-	waiting map[int]chan response
-	done    chan struct{}
-	err     error
-	// Serialize document notifications so a skipped update cannot overtake a pending send.
-	opening   sync.Mutex
-	documents map[string]openDocument
+	wonce     sync.Once
+	writing   chan struct{} // one frame writer; acquiring it can be cancelled
+	mu        sync.Mutex
+	seq       int
+	waiting   map[int]chan response
+	done      chan struct{}
+	err       error
+	documents map[string]*syncedDocument
+	// opening serializes document notifications; acquiring it can be cancelled.
+	opening chan struct{}
 	// diagnostics are what the server last published of each document, by
 	// URI, which code actions are asked of.
 	diagnostics        map[string][]Diagnostic
@@ -197,8 +194,8 @@ func Start(ctx context.Context, opts Options) (*Client, error) {
 		return nil, err
 	}
 	c := &Client{cmd: opts.Cmd, in: in, h: opts.Handlers, waiting: map[int]chan response{}, done: make(chan struct{}),
-		documents: map[string]openDocument{}, tokens: map[string]semanticState{}, diagnostics: map[string][]Diagnostic{},
-		configuration: opts.Configuration, folders: opts.WorkspaceFolders,
+		documents: map[string]*syncedDocument{}, opening: make(chan struct{}, 1), tokens: map[string]semanticState{},
+		diagnostics: map[string][]Diagnostic{}, configuration: opts.Configuration, folders: opts.WorkspaceFolders,
 		toServer: sortedMappings(opts.PathMappings, true), toClient: sortedMappings(opts.PathMappings, false)}
 	if c.folders == nil {
 		c.folders = []WorkspaceFolder{{URI: opts.RootURI, Name: filepath.Base(Path(opts.RootURI))}}
@@ -283,7 +280,7 @@ func Start(ctx context.Context, opts Options) (*Client, error) {
 						"activeParameterSupport": true,
 					},
 				},
-				"publishDiagnostics": map[string]any{"relatedInformation": false},
+				"publishDiagnostics": map[string]any{"relatedInformation": false, "versionSupport": true, "dataSupport": true},
 				"semanticTokens": map[string]any{
 					"requests":                map[string]any{"full": map[string]any{"delta": true}, "range": true},
 					"tokenTypes":              semanticTokenTypes,
@@ -346,6 +343,11 @@ func Start(ctx context.Context, opts Options) (*Client, error) {
 	c.caps.PrepareRename = providerFlag(cp.RenameProvider, "prepareProvider")
 	c.caps.CodeAction = on(cp.CodeActionProvider)
 	c.caps.ResolveCodeAction = providerFlag(cp.CodeActionProvider, "resolveProvider")
+	var actions struct {
+		Kinds []string `json:"codeActionKinds"`
+	}
+	_ = json.Unmarshal(cp.CodeActionProvider, &actions)
+	c.caps.CodeActionKinds = actions.Kinds
 	c.caps.Commands = cp.ExecuteCommandProvider.Commands
 	c.semantic = parseSemanticProvider(cp.SemanticTokensProvider)
 	c.caps.DocumentHighlight = on(cp.DocumentHighlightProvider)
@@ -503,7 +505,12 @@ func (c *Client) Call(ctx context.Context, method string, params any) (json.RawM
 	case r := <-ch:
 		return mapResult(method, r.result, c.toClient, false), r.err
 	case <-ctx.Done():
-		c.Notify("$/cancelRequest", map[string]any{"id": id})
+		// Cancellation must not turn a response deadline into an unbounded write.
+		go func() {
+			cancelCtx, cancel := context.WithTimeout(context.Background(), time.Second)
+			defer cancel()
+			_ = c.send(cancelCtx, "$/cancelRequest", map[string]any{"id": id}, nil)
+		}()
 		return nil, ctx.Err()
 	}
 }
@@ -653,23 +660,7 @@ func (c *Client) reply(id json.RawMessage, method string, result any) {
 func (c *Client) notified(method string, params json.RawMessage) {
 	switch method {
 	case "textDocument/publishDiagnostics":
-		var p struct {
-			URI         string       `json:"uri"`
-			Diagnostics []Diagnostic `json:"diagnostics"`
-		}
-		if json.Unmarshal(params, &p) != nil {
-			return
-		}
-		c.mu.Lock()
-		if len(p.Diagnostics) == 0 {
-			delete(c.diagnostics, p.URI)
-		} else {
-			c.diagnostics[p.URI] = p.Diagnostics
-		}
-		c.mu.Unlock()
-		if c.h.Diagnostics != nil {
-			c.h.Diagnostics(p.URI, p.Diagnostics)
-		}
+		c.publishedDiagnostics(params)
 	case "window/logMessage", "window/showMessage":
 		var p struct {
 			Type    int    `json:"type"`
@@ -738,29 +729,7 @@ func commentedJSON(uri string) bool {
 
 // Open synchronizes a document with full-text updates, skipping unchanged text.
 func (c *Client) Open(uri, language, text string) {
-	c.opening.Lock()
-	defer c.opening.Unlock()
-	c.mu.Lock()
-	doc, open := c.documents[uri]
-	if open && doc.language == language && doc.text == text {
-		c.mu.Unlock()
-		return
-	}
-	doc.version++
-	doc.language, doc.text = language, text
-	c.documents[uri] = doc
-	c.mu.Unlock()
-	v := doc.version
-	if !open {
-		c.Notify("textDocument/didOpen", map[string]any{"textDocument": map[string]any{
-			"uri": uri, "languageId": LanguageID(language, uri), "version": v, "text": text,
-		}})
-		return
-	}
-	c.Notify("textDocument/didChange", map[string]any{
-		"textDocument":   map[string]any{"uri": uri, "version": v},
-		"contentChanges": []any{map[string]any{"text": text}},
-	})
+	_, _ = c.OpenContext(context.Background(), uri, language, text)
 }
 
 // IsOpen reports whether the server was told of a document.
@@ -780,11 +749,14 @@ func (c *Client) Saved(uri string) {
 
 // Closed tells the server a document closed.
 func (c *Client) Closed(uri string) {
-	c.opening.Lock()
-	defer c.opening.Unlock()
+	c.opening <- struct{}{}
+	defer func() { <-c.opening }()
 	c.mu.Lock()
-	_, open := c.documents[uri]
+	doc, open := c.documents[uri]
 	delete(c.documents, uri)
+	if open {
+		close(doc.changed)
+	}
 	delete(c.tokens, uri)
 	delete(c.diagnostics, uri)
 	c.mu.Unlock()
