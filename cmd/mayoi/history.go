@@ -353,4 +353,5 @@ func (d *editor) restore(s histStep) {
 func (d *document) markSaved() {
 	d.savedSnap = d.buf.Snapshot()
 	d.saved = d.savedSnap.Version()
+	d.diskTold = false
 }

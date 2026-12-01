@@ -494,6 +494,9 @@ func (a *app) fileTree(c *ui.Context) {
 				}
 				m.Separator()
 			}
+			if !isDir && a.compareItems(m, path, paths, &action) {
+				m.Separator()
+			}
 			if m.Item(locales.CopyLabel()).Chosen() {
 				action = func() { a.copyFiles(paths...) }
 			}
