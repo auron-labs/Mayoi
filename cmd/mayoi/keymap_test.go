@@ -293,24 +293,25 @@ func TestKeymapChordTypesNothingAndLetsGo(t *testing.T) {
 	}
 }
 
-// macOS sends no release for a key pressed with ⌘, so a command of the
-// keymap that leaves the keyboard in the editor must not wait for one: the
-// editor stays editable, with its caret.
-func TestKeymapCmdKeyDoesNotHoldTheEditor(t *testing.T) {
-	hs := newHarness(t, false)
-	a := hs.a
-	a.settings.AutoSave = false
-	withKeys(t, a, `[{"key": "cmd+d", "command": "sel.copyDown"}]`)
-	a.openFile(hs.path("go.mod"), true)
-	hs.settle()
-	d := a.activeEditor()
-	lines := d.buf.Snapshot().LineCount()
-	a.keyEvent(ui.InputEvent{Kind: ui.InputKeyDown, Key: ui.KeyD, Mods: ui.Super}, placeEditor)
-	hs.settle()
-	if got := d.buf.Snapshot().LineCount(); got != lines+1 {
-		t.Fatalf("⌘D made %d lines from %d", got, lines)
+func TestKeymapCommandShortcutWithoutKeyUp(t *testing.T) {
+	onOS(t, "darwin")
+	hs, d := editHarness(t, "list.txt", "foo foo foo\nspare")
+	withKeys(t, hs.a, `[{"key":"cmd+d","command":"sel.addNextOccurrence","when":"editorTextFocus"}]`)
+	hs.place(d, 1, 1)
+
+	// AppKit can swallow D's release while Command is still held.
+	hs.tt.HoldModifiers(ui.Super)
+	for range 3 {
+		ev := ui.InputEvent{Kind: ui.InputKeyDown, Mods: ui.Super, Key: ui.KeyD}
+		if !hs.a.keyEvent(ev, placeEditor) {
+			t.Fatal("custom shortcut was not handled")
+		}
+		hs.settle()
 	}
-	if a.chording() {
-		t.Errorf("the editor waits for the release of ⌘D: chord %v held %v", a.chord, a.held)
-	}
+	expectSpans(t, d, [2]int{0, 3}, [2]int{4, 7}, [2]int{8, 11})
+
+	hs.tt.HoldModifiers(0)
+	hs.tt.TypeKey(0, ui.KeyX, "x")
+	hs.settle()
+	expectText(t, d, "x x x\nspare")
 }

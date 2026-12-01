@@ -53,10 +53,15 @@ func (a *app) keyEvent(ev ui.InputEvent, where keyPlace) bool {
 		a.invalidate()
 	}
 	if a.keyInput(ev, where) {
-		// A key pressed with ⌘ on macOS has no release, and types no text.
-		if where != placeTerminal && ev.Mods&ui.Super == 0 {
-			k := ev.Key
-			a.held = &k
+		if where != placeTerminal {
+			// MyGo does not send text for Command-modified keys on macOS,
+			// and AppKit may not deliver their key-up while Command is held.
+			if macKeys() && ev.Mods&ui.Super != 0 {
+				a.held = nil
+			} else {
+				k := ev.Key
+				a.held = &k
+			}
 		}
 		return true
 	}
