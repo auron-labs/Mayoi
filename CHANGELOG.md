@@ -88,6 +88,7 @@ needs a `## <version>` section here, or its build fails.
 - **Go → Show Code Actions** (`⌘.`) lists the quick fixes and refactorings of the file's language servers.
 - Code actions fix the problems at the caret or selection, and the preferred fix comes first.
 - Language servers can change several files at once, such as an import fix or an organized import list.
+- On Windows, `Ctrl+C` copies selected text in Git diffs.
 - Code completions appear beside the caret while typing or with `⌃Space`.
 - Completing a package or symbol also applies imports supplied by its language server.
 - Language servers of a project stop when its last window or project tab closes, or its folder changes.
