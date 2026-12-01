@@ -1115,7 +1115,15 @@ language servers, and they work on SSH folders with nothing installed on the hos
 - **Show Problems** lists every problem plugins found; the status bar counts them.
 - JSON and YAML files get SchemaStore's schema by their names, its catalog downloaded once a day. The status bar
   shows a file's schema; click it, or run **Choose Schema…**, to choose another or none, kept in `fileSchemas`.
-- **Selection → Insert Snippet…** inserts a snippet of a plugin's.
+- **Selection → Insert Snippet…** inserts a snippet of a plugin's. It shares placeholder editing with language
+  server completions: Tab visits numbered placeholders in order, Shift+Tab goes back, and matching numbers edit
+  together. Numbers may skip; `$0` is the final position, or the snippet's end when omitted.
+- A completion list takes Tab and Esc first. Otherwise Esc ends placeholder editing and keeps the text. Moving
+  outside the current placeholder or its mirrors, switching documents, adding cursors, undoing or redoing, and
+  edits that cross a placeholder's boundary end it too. Tab then indents normally. Snippets insert at the primary
+  selection; Vim uses placeholder navigation in Insert mode, where the first Esc ends the snippet session.
+- Input methods update mirrors when composition ends. Choices expand their first option; nested placeholders
+  expand their text without a placeholder session. Interactive choices and snippet transforms are not supported.
 - A `.ts` file in `~/.mayoi/scripts` makes each function it exports a command; **Plugins → Run Selection as Script**
   runs the selection once.
 - Signed in, the plugins you install from Git follow you to your other machines.
