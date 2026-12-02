@@ -3,7 +3,7 @@
 The update window shows the section of the version it offers. Every release
 needs a `## <version>` section here, or its build fails.
 
-## Unreleased
+## 0.23.9
 
 - Moving or selecting by word stops after the punctuation that follows a word instead of skipping it.
 - `Alt` double-click on a word selects it as another cursor.
