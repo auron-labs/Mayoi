@@ -88,6 +88,7 @@ needs a `## <version>` section here, or its build fails.
 - **Go → Show Code Actions** (`⌘.`) lists the quick fixes and refactorings of the file's language servers.
 - Code actions fix the problems at the caret or selection, and the preferred fix comes first.
 - Language servers can change several files at once, such as an import fix or an organized import list.
+- Fix missing word highlights when the selected word scrolls out of view.
 - **Selection → Add Cursor Above** and **Below** copy a selection, keeping its columns across short lines.
 - Plugin formatters can clear a document by returning an empty string.
 - **Selection → Format Document** reports when a language server takes too long to format.
