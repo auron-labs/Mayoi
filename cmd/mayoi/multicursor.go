@@ -90,6 +90,39 @@ func (a *app) multiOK(d *editor) bool {
 	return d != nil && !a.prefs().Vim && !a.livePreview(d) && d.preview == nil
 }
 
+// multiHiddenRuns includes the unchanged lines a diff folds away.
+func (a *app) multiHiddenRuns(d *editor, snap ui.TextSnapshot) []hiddenRun {
+	t := a.activeTab()
+	if a.activeDiffEditor() != d {
+		return a.hiddenRuns(d, snap)
+	}
+	v, e := t.diff, t.diff.editing
+	version := e.f.docVersion
+	if e.f.buffers != nil {
+		version = e.f.buffers.snapshots[e.side].Version()
+	}
+	// Versions advance before the background result and its rows are applied.
+	if version != snap.Version() || e.f.running || e.f.gitStale || v.built.gen != v.gen {
+		return nil
+	}
+	var runs []hiddenRun
+	next := 0
+	for _, r := range v.rows {
+		if r.kind != rowLine || v.files[r.file] != e.f || r.sideLine(e.side) < next {
+			continue
+		}
+		line := r.sideLine(e.side)
+		if line > next {
+			runs = append(runs, hiddenRun{next, line - 1})
+		}
+		next = line + 1
+	}
+	if next < snap.LineCount() {
+		runs = append(runs, hiddenRun{next, snap.LineCount() - 1})
+	}
+	return runs
+}
+
 // spans returns the selections sorted by their starts, the primary
 // among them at index p.
 func (d *editor) spans() (all []cursor, p int) {
@@ -434,6 +467,9 @@ const (
 func (a *app) moveSpans(d *editor, how moveKind, dir int, extend bool) {
 	snap := d.buf.Snapshot()
 	g := a.geometry(d, snap.LineCount())
+	g.runs = a.multiHiddenRuns(d, snap)
+	// A diff's carets stay on its first and last lines.
+	stay := a.activeDiffEditor() == d
 	all, p := d.spans()
 	for i, s := range all {
 		if !extend && !s.empty() && how == moveChar {
@@ -462,7 +498,7 @@ func (a *app) moveSpans(d *editor, how moveKind, dir int, extend bool) {
 				}
 			}
 		case moveVertical:
-			to, goal = moveVisualRow(g, snap, s, dir)
+			to, goal = moveVisualRow(g, snap, s, dir, stay)
 		}
 		if extend {
 			all[i] = cursor{s.anchor, to, goal}
@@ -475,8 +511,9 @@ func (a *app) moveSpans(d *editor, how moveKind, dir int, extend bool) {
 	d.selectSpans(all, p, false)
 }
 
-// moveVisualRow steps across wrapped rows and skips lines hidden by folds.
-func moveVisualRow(g geometry, snap ui.TextSnapshot, s cursor, dir int) (to, goal int) {
+// moveVisualRow steps across wrapped rows and skips hidden lines; with
+// stay, a step past the first or last line stays on its row.
+func moveVisualRow(g geometry, snap ui.TextSnapshot, s cursor, dir int, stay bool) (to, goal int) {
 	line, start, text := lineAround(snap, s.caret)
 	row, rowStart := 0, 0
 	if g.lines != nil {
@@ -489,22 +526,25 @@ func moveVisualRow(g geometry, snap ui.TextSnapshot, s cursor, dir int) (to, goa
 	}
 	row += dir
 	if g.lines == nil || row < 0 || row >= len(g.lines.Rows(line)) {
-		line += dir
-		if r, ok := runAt(g.runs, line); ok {
-			line = r.to + 1
+		next := line + dir
+		if r, ok := runAt(g.runs, next); ok {
+			next = r.to + 1
 			if dir < 0 {
-				line = r.from - 1
+				next = r.from - 1
 			}
 		}
-		if line < 0 {
+		switch {
+		case stay && (next < 0 || next >= snap.LineCount()):
+			row -= dir
+		case next < 0:
 			return 0, goal
-		}
-		if line >= snap.LineCount() {
+		case next >= snap.LineCount():
 			return snap.Len(), goal
-		}
-		row = 0
-		if dir < 0 && g.lines != nil {
-			row = len(g.lines.Rows(line)) - 1
+		default:
+			line, row = next, 0
+			if dir < 0 && g.lines != nil {
+				row = len(g.lines.Rows(line)) - 1
+			}
 		}
 	}
 	start, end := snap.LineRange(line)
@@ -1077,6 +1117,9 @@ func (a *app) multiKey(d *editor, ev ui.InputEvent) bool {
 		return false // typed, at all of them
 	}
 	// What else the editor takes acts at one selection.
+	if d.composing && a.activeDiffEditor() == d {
+		a.activeTab().diff.editing.endCompose()
+	}
 	d.collapse()
 	return false
 }
@@ -1099,6 +1142,9 @@ func (a *app) multiCmd(fn func(d *editor)) func() {
 			return
 		}
 		d := a.textEditor()
+		if diff := a.activeDiffEditor(); diff != nil {
+			d = diff
+		}
 		if !a.multiOK(d) {
 			return
 		}
@@ -1159,7 +1205,7 @@ func (a *app) addCursor(d *editor, dir int) {
 	}
 
 	line := snap.LineAt(edge.caret) + dir
-	if r, ok := runAt(a.hiddenRuns(d, snap), line); ok {
+	if r, ok := runAt(a.multiHiddenRuns(d, snap), line); ok {
 		line = r.to + 1
 		if dir < 0 {
 			line = r.from - 1
@@ -1190,11 +1236,14 @@ func (a *app) columnSelect(d *editor, dl, dc int) {
 		cs = &columnSel{line: al, col: columnOf(at, d.sel[0]-as), toLine: cl, toCol: columnOf(ct, d.sel[1]-cs0)}
 	}
 	line := cs.toLine + dl
-	if r, ok := runAt(a.hiddenRuns(d, snap), line); ok && dl != 0 {
+	if r, ok := runAt(a.multiHiddenRuns(d, snap), line); ok && dl != 0 {
 		line = r.to + 1
 		if dl < 0 {
 			line = r.from - 1
 		}
+	}
+	if a.activeDiffEditor() == d && (line < 0 || line >= snap.LineCount()) {
+		line = cs.toLine
 	}
 	line = min(max(line, 0), snap.LineCount()-1)
 	a.columnTo(d, cs.line, cs.col, line, max(0, cs.toCol+dc))
@@ -1206,7 +1255,7 @@ func (a *app) columnSelect(d *editor, dl, dc int) {
 // width, as are those folded.
 func (a *app) columnTo(d *editor, l0, c0, l1, c1 int) {
 	snap := d.buf.Snapshot()
-	runs := a.hiddenRuns(d, snap)
+	runs := a.multiHiddenRuns(d, snap)
 	lo, hi := min(l0, l1), max(l0, l1)
 	out := make([]cursor, 0, min(hi-lo+1, maxSpans))
 	p := -1
