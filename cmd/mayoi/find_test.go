@@ -2,6 +2,7 @@ package main
 
 import (
 	"os"
+	"regexp"
 	"testing"
 
 	"github.com/egoist/mygo/i18n"
@@ -287,6 +288,31 @@ func TestFindKeepsReturnFromTheKeymap(t *testing.T) {
 		}
 		if f := &a.find; f.query != "a\nb" || f.cur != 1 {
 			t.Errorf("%s: query %q at match %d; want a\\nb, back to 1", preset, f.query, f.cur)
+		}
+	}
+}
+
+// TestReplaceTemplateEscapes checks that a regular expression's
+// replacement turns \n and the like into what they stand for, as it
+// had put them in as typed, and that plain text keeps them.
+func TestReplaceTemplateEscapes(t *testing.T) {
+	re := regexp.MustCompile(`(,) `)
+	for _, c := range []struct {
+		with  string
+		regex bool
+		want  string
+	}{
+		{`\n`, true, "a\nb"},
+		{`$1\t`, true, "a,\tb"},
+		{`\\n`, true, `a\nb`},
+		{`\r\n`, true, "a\r\nb"},
+		{`\d`, true, `a\db`},
+		{`$$`, true, "a$b"},
+		{`\n`, false, `a\nb`},
+		{`$1`, false, "a$1b"},
+	} {
+		if got := re.ReplaceAllString("a, b", replaceTemplate(c.with, c.regex)); got != c.want {
+			t.Errorf("%q regex %v: got %q, want %q", c.with, c.regex, got, c.want)
 		}
 	}
 }
