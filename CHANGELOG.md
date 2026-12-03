@@ -5,13 +5,6 @@ needs a `## <version>` section here, or its build fails.
 
 ## Unreleased
 
-- A language's `formatOnSave: false` overrides `"*": true`.
-- Multi-selection edits with shorter text no longer leave old characters at the end of a file.
-- `Alt+Up` and `Alt+Down` move the lines of every selection and keep those selections active.
-- Moving identical lines leaves the file unmodified.
-
-## 0.23.9
-
 - Moving or selecting by word stops after the punctuation that follows a word instead of skipping it.
 - `Alt` double-click on a word selects it as another cursor.
 - Right-click in code offers **Go to Definition** and **Find References** for the name clicked.
@@ -95,6 +88,14 @@ needs a `## <version>` section here, or its build fails.
 - **Go → Show Code Actions** (`⌘.`) lists the quick fixes and refactorings of the file's language servers.
 - Code actions fix the problems at the caret or selection, and the preferred fix comes first.
 - Language servers can change several files at once, such as an import fix or an organized import list.
+- **Selection → Format Document** reports when a language server takes too long to format.
+- A language's `formatOnSave: false` overrides `"*": true`.
+- Multi-selection edits with shorter text no longer leave old characters at the end of a file.
+- `Alt+Up` and `Alt+Down` move the lines of every selection and keep those selections active.
+- Moving identical lines leaves the file unmodified.
+
+## 0.23.9
+
 - Diffs pair each edited line with its old line, so a line inserted mid-change no longer shifts the rest.
 - A big change splits into smaller ones that `]` `[`, the arrows and staging each take on their own.
 - The diff toolbar names its Layout, Whitespace and Highlight choices, and counts differences when wide.

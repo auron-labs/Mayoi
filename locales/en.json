@@ -2146,6 +2146,7 @@
   "signatureNone": "No signature help here",
   "lspNone": "No language server is set up for {language}",
   "lspFailed": "The language server failed: {err}",
+  "lspFormatTimeout": "The language server didn't finish formatting in time. Try again.",
   "lspNotReady": "The language server is still starting",
   "lspDown": "The language server isn't running",
   "definitionNone": "No definition found",

@@ -1918,6 +1918,7 @@
   "signatureNone": "此处没有签名帮助",
   "lspNone": "没有为 {language} 设置语言服务器",
   "lspFailed": "语言服务器出错：{err}",
+  "lspFormatTimeout": "语言服务器未能及时完成格式化，请重试。",
   "lspNotReady": "语言服务器仍在启动",
   "lspDown": "语言服务器未在运行",
   "definitionNone": "未找到定义",
