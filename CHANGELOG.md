@@ -90,6 +90,7 @@ needs a `## <version>` section here, or its build fails.
 - Language servers can change several files at once, such as an import fix or an organized import list.
 - The Explorer dims Git-ignored files in a folder of repositories, as it does in one repository.
 - Creating a tag in **Source Control** takes an optional description and can push the tag to a remote.
+- Drag the divider in side-by-side diffs to adjust the width of each side.
 
 ## 0.23.11
 
