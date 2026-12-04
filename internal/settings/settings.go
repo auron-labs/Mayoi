@@ -290,9 +290,10 @@ type Prefs struct {
 	// own, "vscode" for VS Code's or "jetbrains" for JetBrains'. The
 	// shortcuts of keybindings.json win over them.
 	Keymap string `json:"keymap,omitempty"`
-	// TerminalLocation is where a new terminal opens: "" in the panel, or
-	// "editor" in a tab of the editor area.
-	TerminalLocation string `json:"terminalLocation,omitempty"`
+	// TerminalLocation is where a new terminal opens: "editor" in a tab
+	// of the editor area, or "" in the panel. The file keeps "", as the
+	// default is "editor".
+	TerminalLocation string `json:"terminalLocation"`
 	// TerminalBackend is what runs a terminal's shell: "" Mayoi itself,
 	// or "hc" a terminal of herdr-core, which outlives the window.
 	TerminalBackend string `json:"terminalBackend,omitempty"`
@@ -667,7 +668,7 @@ func Default() *Settings {
 			FontSize: 13, FontFamily: "monospace", FontWeight: 400, LineHeight: 1.55, TabSize: 4,
 			AutoSave: true, Blame: true, EditorHover: true, SemanticHighlighting: true, SearchFollowSymlinks: true, TerminalCopyOnSelect: true, TerminalBackendHcShowInHerdr: true, PreviewMermaid: true, PreviewMath: true,
 			DiffAlignedRows: true, DiffContext: 3, DiffSyncScroll: true, MergeAutoApply: true, DiffHistoryOnly: true,
-			UsageStats: true, ConfirmBeforeQuit: true, SchemaStore: true,
+			UsageStats: true, ConfirmBeforeQuit: true, SchemaStore: true, TerminalLocation: "editor",
 		},
 	}
 }

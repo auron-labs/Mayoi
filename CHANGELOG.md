@@ -5,17 +5,6 @@ needs a `## <version>` section here, or its build fails.
 
 ## Unreleased
 
-- **Settings** search highlights the words it matched in each setting's name and description.
-- A search in **Settings** that finds nothing offers **Clear Search**, back to the section you were on.
-- A setting's reset button sits beside its modified dot, so its text and control no longer shift.
-- A setting opened from a link now glows briefly with Reduce Motion on too.
-- **Settings** keeps its accent color for changed settings and the focused section; sidebar icons are quieter.
-- A folder's settings say once that settings without a dot use yours, rather than on every row.
-- `Escape` in a setting's control returns to the **Settings** sidebar, or to the search while it shows results.
-- The empty Plugins list now points to the install card below it, not above.
-
-## 0.23.10
-
 - Moving or selecting by word stops after the punctuation that follows a word instead of skipping it.
 - `Alt` double-click on a word selects it as another cursor.
 - Right-click in code offers **Go to Definition** and **Find References** for the name clicked.
@@ -99,6 +88,18 @@ needs a `## <version>` section here, or its build fails.
 - **Go → Show Code Actions** (`⌘.`) lists the quick fixes and refactorings of the file's language servers.
 - Code actions fix the problems at the caret or selection, and the preferred fix comes first.
 - Language servers can change several files at once, such as an import fix or an organized import list.
+- **Settings** search highlights the words it matched in each setting's name and description.
+- A search in **Settings** that finds nothing offers **Clear Search**, back to the section you were on.
+- A setting's reset button sits beside its modified dot, so its text and control no longer shift.
+- A setting opened from a link now glows briefly with Reduce Motion on too.
+- **Settings** keeps its accent color for changed settings and the focused section; sidebar icons are quieter.
+- A folder's settings say once that settings without a dot use yours, rather than on every row.
+- `Escape` in a setting's control returns to the **Settings** sidebar, or to the search while it shows results.
+- The empty Plugins list now points to the install card below it, not above.
+- New Terminal and **Open in Terminal** now open in the editor area by default; choose Panel in **Settings → Terminal**.
+
+## 0.23.10
+
 - Editable diffs support multiple cursors and selections for typing, deletion and clipboard edits.
 - Fix missing word highlights when the selected word scrolls out of view.
 - A list item no longer turns into a large heading when an empty nested `-` follows it.
