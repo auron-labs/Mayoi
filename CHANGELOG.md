@@ -5,10 +5,6 @@ needs a `## <version>` section here, or its build fails.
 
 ## Unreleased
 
-- The Explorer dims Git-ignored files in a folder of repositories, as it does in one repository.
-
-## 0.23.11
-
 - Moving or selecting by word stops after the punctuation that follows a word instead of skipping it.
 - `Alt` double-click on a word selects it as another cursor.
 - Right-click in code offers **Go to Definition** and **Find References** for the name clicked.
@@ -92,6 +88,11 @@ needs a `## <version>` section here, or its build fails.
 - **Go → Show Code Actions** (`⌘.`) lists the quick fixes and refactorings of the file's language servers.
 - Code actions fix the problems at the caret or selection, and the preferred fix comes first.
 - Language servers can change several files at once, such as an import fix or an organized import list.
+- The Explorer dims Git-ignored files in a folder of repositories, as it does in one repository.
+- Creating a tag in **Source Control** takes an optional description and can push the tag to a remote.
+
+## 0.23.11
+
 - **Settings** search highlights the words it matched in each setting's name and description.
 - A search in **Settings** that finds nothing offers **Clear Search**, back to the section you were on.
 - A setting's reset button sits beside its modified dot, so its text and control no longer shift.
