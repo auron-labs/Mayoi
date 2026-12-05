@@ -89,6 +89,7 @@ needs a `## <version>` section here, or its build fails.
 - Code actions fix the problems at the caret or selection, and the preferred fix comes first.
 - Language servers can change several files at once, such as an import fix or an organized import list.
 - **Go → Back** returns from a followed note link to where you were, in source, Live Preview or Reading view.
+- While the branch, worktree and pull request pickers, checks or a branch's commits load, row shapes hold their place.
 - Reopening a closed terminal (⇧⌘T) starts a new shell in the folder it was last in, keeping the name you gave it.
 - On Windows, opening the SSH host picker no longer flashes terminal windows.
 - Saving from an editable diff now applies format-on-save, save code actions and whitespace trimming.
