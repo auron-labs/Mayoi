@@ -88,6 +88,7 @@ needs a `## <version>` section here, or its build fails.
 - **Go → Show Code Actions** (`⌘.`) lists the quick fixes and refactorings of the file's language servers.
 - Code actions fix the problems at the caret or selection, and the preferred fix comes first.
 - Language servers can change several files at once, such as an import fix or an organized import list.
+- **Settings → General → Open at Launch** can start Mayoi on the welcome page instead of reopening every window.
 - **Go → Back** returns from a followed note link to where you were, in source, Live Preview or Reading view.
 - While the branch, worktree and pull request pickers, checks or a branch's commits load, row shapes hold their place.
 - While **Remote SSH** lists a host's folders, folder shapes hold their place, and quick reads show no spinner.
