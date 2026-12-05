@@ -121,7 +121,7 @@ func TestDiffEditFormatOnSave(t *testing.T) {
 			a.settings.FormatOnSave = map[string]bool{"fake": tc.format}
 			a.settings.OrganizeImportsOnSave = map[string]bool{"fake": tc.actions}
 			a.settings.FixAllOnSave = map[string]bool{"fake": tc.actions}
-			a.settings.LanguageServers = map[string]json.RawMessage{
+			a.settings.LanguageServerOptions = map[string]json.RawMessage{
 				"fake.server": json.RawMessage(`{"initializationOptions":{"sourceActions":true}}`),
 			}
 			plugins.syncPrefs()
@@ -214,7 +214,7 @@ func TestDiffEditFormatOnSaveGopls(t *testing.T) {
 	v, e := diffSaveHarness(t, hs, "main.go", "package main\n\n\nfunc main()  { println(\"changed\") }\n")
 	hs.until("gopls to open the diff document", func() bool {
 		s := a.lspRunningFor(e.doc)
-		return s.live() != nil && s.live().IsOpen(serverURI(e.doc.path))
+		return len(s) > 0 && s[0].live() != nil && s[0].live().IsOpen(serverURI(e.doc.path))
 	})
 	before := e.doc.buf.String()
 	want, err := format.Source([]byte(before))
