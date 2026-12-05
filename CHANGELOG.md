@@ -88,6 +88,7 @@ needs a `## <version>` section here, or its build fails.
 - **Go → Show Code Actions** (`⌘.`) lists the quick fixes and refactorings of the file's language servers.
 - Code actions fix the problems at the caret or selection, and the preferred fix comes first.
 - Language servers can change several files at once, such as an import fix or an organized import list.
+- Issue and pull request tabs show their shapes while GitHub is read, and a signed-out gh offers **Sign In…**.
 - Settings menus, toasts and switches cast the editor's shadows, and the Claude theme outlines the shortcut dialog.
 - **Settings → General → Open at Launch** can start Mayoi on the welcome page instead of reopening every window.
 - **Go → Back** returns from a followed note link to where you were, in source, Live Preview or Reading view.
