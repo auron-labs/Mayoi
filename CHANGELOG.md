@@ -88,6 +88,7 @@ needs a `## <version>` section here, or its build fails.
 - **Go → Show Code Actions** (`⌘.`) lists the quick fixes and refactorings of the file's language servers.
 - Code actions fix the problems at the caret or selection, and the preferred fix comes first.
 - Language servers can change several files at once, such as an import fix or an organized import list.
+- On Windows, opening the SSH host picker no longer flashes terminal windows.
 - Saving from an editable diff now applies format-on-save, save code actions and whitespace trimming.
 - The Explorer dims Git-ignored files in a folder of repositories, as it does in one repository.
 - Creating a tag in **Source Control** takes an optional description and can push the tag to a remote.
