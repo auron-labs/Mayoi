@@ -8,6 +8,14 @@ Users can configure language servers in their personal settings for a language o
 - Check: `go test ./internal/settings -run 'Test(ValidLanguageServers|LanguageServersPreference)'` and `go test ./cmd/mayoi -run 'Test(SelectServer|ServerForPathsFromTheFolder|UserLanguageServerReplacesAPlugin)'`
 - Upstream changes: keep the `languageServers` list and precedence. Use `languageServerOptions` for the separate map of initialization overrides by server ID.
 
+## Several language servers per file
+
+Every server that serves a file, the person's and the plugins', by language or glob, runs for it. Their problems show together; hovers and completions ask each of them, and the completion list beside the caret merges their items, a trigger character asking only the servers that name it. Definitions, the other jumps and formatting go to the first that supports them.
+
+- Paths: `cmd/mayoi/lsp.go` (`lspFor`, `lspRunningFor`), `cmd/mayoi/completion.go`, `cmd/mayoi/lsp_resolve.go`
+- Check: `go test ./cmd/mayoi -run 'Test(LanguageServersOfADocument|Completion)'`
+- Upstream changes: upstream keeps one server per file; adapt its `lspFor`/`lspRunningFor` callers to the slice, asking every server where it asks one for answers it shows, and the first that supports it where it acts.
+
 ## Search Everywhere
 
 Double Shift and the Go menu find file names, text, and workspace symbols in one picker. The picker retains its query, supports opening to the side, and can hand off file and text results to Search.
@@ -30,7 +38,7 @@ Tabs with the same file name show enough of their parent paths to tell them apar
 
 - Paths: `cmd/mayoi/tabs.go`, `cmd/mayoi/commands.go`, `cmd/mayoi/editing.go`, `cmd/mayoi/navhistory.go`, `cmd/mayoi/app.go` (`tick` calls `navWatch`), `cmd/mayoi/diffview.go` (`openFileAt`)
 - Check: `go test ./cmd/mayoi -run 'Test(FolderSuffixes|MouseButtonsGoThroughHistory|BackThroughFilesOpened|BackAcrossTabs|BackFromAJumpInAFile|BackFromATabOfNoFile|NavigationHistory)'`
-- Upstream changes: preserve tab disambiguation, pane-wide history navigation, and the once-a-frame recording of places left; history's own moves and explicit pushes reset `nav.seen` so they don't push again.
+- Upstream changes: preserve tab disambiguation, pane-wide history navigation, and the once-a-frame recording of places left; history's own moves and explicit pushes (`navLink` too) reset `nav.seen` so they don't push again, and a Reading view's scroll is not a jump.
 
 ## Word movement and deletion
 
@@ -102,7 +110,7 @@ Language servers colour code with semantic tokens over the lexer's colours (`sem
 
 - Paths: `internal/lsp/` (`semantic.go`, `edit.go`, `rename.go`, `codeaction.go`, `signature.go`, `highlight.go`, `symbols.go`, `lsptest/`), `cmd/mayoi/semantic.go`, `cmd/mayoi/lspedit.go`, `cmd/mayoi/lsprename.go`, `cmd/mayoi/lspactions.go`, `cmd/mayoi/signature.go`, `cmd/mayoi/lsphighlight.go`, `cmd/mayoi/lspsymbols.go`
 - Check: `go test ./internal/lsp/...` and `go test ./cmd/mayoi -run 'Test(Semantic|ApplyWorkspaceEdit|RenameSymbol|CodeActions|SignatureHelp|ServerHighlights|ServerSymbols)'`
-- Upstream changes: take upstream LSP client fixes and features while keeping the capabilities these advertise and their handlers; if upstream adds its own version of one, prefer upstream's when the checks still pass.
+- Upstream changes: take upstream LSP client fixes and features while keeping the capabilities these advertise and their handlers; if upstream adds its own version of one, prefer upstream's when the checks still pass. Upstream's code actions on save live in `cmd/mayoi/saveactions.go` and `internal/lsp/sourceaction.go` (type `SourceAction`), since its `lspactions.go` and `codeaction.go` names hold the fork's interactive code actions: apply upstream changes to those files, and their tests, there.
 
 ## Editor context menu
 
@@ -126,7 +134,7 @@ The fork's own entries stay under `## Unreleased`; each version section lists wh
 
 - Paths: `CHANGELOG.md`
 - Check: fork bullets appear only under `## Unreleased`, and `sh scripts/changelog-lint.sh` passes once upstream ships it
-- Upstream changes: on conflicts take upstream's sections and keep the fork-only bullets at the top of `## Unreleased`.
+- Upstream changes: on conflicts take upstream's sections and keep the fork-only bullets at the top of `## Unreleased`; a version commit that applies cleanly moves them into its section, so move them back.
 
 ## Repository tooling
 
