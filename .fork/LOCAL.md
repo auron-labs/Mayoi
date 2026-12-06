@@ -18,10 +18,10 @@ Double Shift and the Go menu find file names, text, and workspace symbols in one
 
 ## Multiple carets
 
-Users can toggle carets with Alt-click, select a column with Alt and middle drag, edit and run supported line commands at all carets, copy and cut from the Edit menu, and undo edits with the caret set restored. Vertical movement follows wrapped rows.
+Users can toggle carets with Alt-click, add a word as another caret with Alt double-click, select a column with Alt and middle drag, edit and run supported line commands at all carets, copy and cut from the Edit menu, and undo edits with the caret set restored. Vertical movement follows wrapped rows.
 
 - Paths: `cmd/mayoi/multicursor.go`, `cmd/mayoi/editing.go`, `cmd/mayoi/history.go`, `cmd/mayoi/commands.go`, `docs/FEATURES.md`
-- Check: `go test ./cmd/mayoi -run 'Test(AltClick|Caret|MultiCopyCutAndPaste|ColumnSelectByDrag|LineCommandsRunOnceALine)'`
+- Check: `go test ./cmd/mayoi -run 'Test(AltClick|AltDoubleClickAddsWord|Caret|MultiCopyCutAndPaste|ColumnSelectByDrag|LineCommandsRunOnceALine)'`
 - Upstream changes: adopt upstream multiple-caret commands and fixes while preserving existing mouse gestures, wrapped-row movement, line commands, and clipboard and undo behavior.
 
 ## Tab names and mouse navigation
@@ -32,13 +32,13 @@ Tabs with the same file name show enough of their parent paths to tell them apar
 - Check: `go test ./cmd/mayoi -run 'Test(FolderSuffixes|MouseButtonsGoThroughHistory|BackThroughFilesOpened|BackAcrossTabs|BackFromAJumpInAFile|BackFromATabOfNoFile|NavigationHistory)'`
 - Upstream changes: preserve tab disambiguation, pane-wide history navigation, and the once-a-frame recording of places left; history's own moves and explicit pushes reset `nav.seen` so they don't push again.
 
-## Word and line deletion
+## Word movement and deletion
 
-Word deletion stops at punctuation and line boundaries. macOS users can opt into deleting the whole line with Cmd+Backspace.
+Word deletion stops at punctuation and line boundaries. Moving or selecting by word with one caret stops after the punctuation that follows a word, as with several carets. macOS users can opt into deleting the whole line with Cmd+Backspace.
 
 - Paths: `cmd/mayoi/editing.go`, `cmd/mayoi/multicursor.go`, `internal/settings/settings.go`
-- Check: `go test ./cmd/mayoi -run 'Test(DeleteWordStopsAtPunctuationAndLineEdges|CmdBackspaceDeletesLine)'`
-- Upstream changes: keep these deletion rules and the opt-in setting.
+- Check: `go test ./cmd/mayoi -run 'Test(DeleteWordStopsAtPunctuationAndLineEdges|CmdBackspaceDeletesLine|WordStepStopsAfterPunctuation)'`
+- Upstream changes: keep these movement and deletion rules and the opt-in setting.
 
 ## File associations
 
@@ -103,6 +103,30 @@ Language servers colour code with semantic tokens over the lexer's colours (`sem
 - Paths: `internal/lsp/` (`semantic.go`, `edit.go`, `rename.go`, `codeaction.go`, `signature.go`, `highlight.go`, `symbols.go`, `lsptest/`), `cmd/mayoi/semantic.go`, `cmd/mayoi/lspedit.go`, `cmd/mayoi/lsprename.go`, `cmd/mayoi/lspactions.go`, `cmd/mayoi/signature.go`, `cmd/mayoi/lsphighlight.go`, `cmd/mayoi/lspsymbols.go`
 - Check: `go test ./internal/lsp/...` and `go test ./cmd/mayoi -run 'Test(Semantic|ApplyWorkspaceEdit|RenameSymbol|CodeActions|SignatureHelp|ServerHighlights|ServerSymbols)'`
 - Upstream changes: take upstream LSP client fixes and features while keeping the capabilities these advertise and their handlers; if upstream adds its own version of one, prefer upstream's when the checks still pass.
+
+## Editor context menu
+
+Right-clicking in code a language server knows offers **Go to Definition** and **Find References** for the name clicked, above the edit items.
+
+- Paths: `cmd/mayoi/commands.go` (`editorMenu`), `cmd/mayoi/editor.go`
+- Check: `go test ./cmd/mayoi -run TestEditorMenuFindsReferences`
+- Upstream changes: when upstream adds its own items to the editor menu, keep these two alongside them.
+
+## Plugin lists
+
+Installed plugins can be searched, and both the installed list and the plugin index are sorted by name.
+
+- Paths: `cmd/mayoi/prefsplugins.go`
+- Check: `go test ./cmd/mayoi -run TestPluginsPage`
+- Upstream changes: keep the installed filter and name order when taking changes to the plugins page.
+
+## Changelog
+
+The fork's own entries stay under `## Unreleased`; each version section lists what that upstream release shipped.
+
+- Paths: `CHANGELOG.md`
+- Check: fork bullets appear only under `## Unreleased`, and `sh scripts/changelog-lint.sh` passes once upstream ships it
+- Upstream changes: on conflicts take upstream's sections and keep the fork-only bullets at the top of `## Unreleased`.
 
 ## Repository tooling
 
