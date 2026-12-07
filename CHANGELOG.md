@@ -37,6 +37,7 @@ needs a `## <version>` section here, or its build fails.
 - A language server that isn't installed offers **Install** in its note, which installs it on the folder's machine.
 - Rust, Python, PHP, Zig, LaTeX, Typst, Clojure, Biome, Terraform and marksman servers download from their releases.
 - A server turned on whose program is missing offers **Install** instead of **Restart**.
+- A `tsc` too old to have a language server offers **Install** too, which gets TypeScript 7 for Mayoi only.
 - Install works on SSH and WSL folders, and keeps servers in `~/.mayoi/servers`.
 - Line comments, indentation, deletion and insertion act at every caret.
 - Up and Down move every caret through wrapped rows.

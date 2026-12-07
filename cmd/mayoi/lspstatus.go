@@ -186,9 +186,12 @@ func (s *lspServer) failMessage() string {
 }
 
 // failNote tells why the server could not start: with Install when its
-// plugin's program is missing and Mayoi can install it, else Restart.
+// plugin's program is missing or too old and Mayoi can install it, else
+// Restart.
 func (s *lspServer) failNote(a *app) note {
-	if sc := &s.contrib; s.failure == lspFailMissing && s.plugin != nil && (sc.Install != "" || sc.Download != nil) {
+	// An install lands in the managed folder, which only a command by name searches.
+	outdated := s.failure == lspFailOldTSC && !strings.ContainsAny(s.command, `/\`)
+	if sc := &s.contrib; (s.failure == lspFailMissing || outdated) && s.plugin != nil && (sc.Install != "" || sc.Download != nil) {
 		p, program := s.plugin, s.program()
 		return note{message: s.failMessage(), label: locales.LspOfferInstall(),
 			action: func() { a.installServerProgram(p, sc, program) }}

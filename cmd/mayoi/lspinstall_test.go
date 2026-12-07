@@ -184,6 +184,15 @@ func TestFailNoteInstalls(t *testing.T) {
 	if n := s.failNote(oh.a); n.label != "Install" || n.action == nil {
 		t.Fatalf("missing program: %+v", n)
 	}
+	s.failure, s.command = lspFailOldTSC, "tsc"
+	if n := s.failNote(oh.a); n.label != "Install" || n.action == nil {
+		t.Fatalf("old tsc: %+v", n)
+	}
+	s.command = "/opt/ts5/bin/tsc"
+	if n := s.failNote(oh.a); n.label != "Restart" {
+		t.Fatalf("old tsc set by path: %+v", n)
+	}
+	s.failure, s.command = lspFailMissing, "mayoi-zigx-ls"
 	s.contrib.Install = ""
 	if n := s.failNote(oh.a); n.label != "Restart" {
 		t.Fatalf("nothing to install: %+v", n)
