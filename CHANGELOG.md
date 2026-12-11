@@ -89,6 +89,7 @@ needs a `## <version>` section here, or its build fails.
 - **Go → Show Code Actions** (`⌘.`) lists the quick fixes and refactorings of the file's language servers.
 - Code actions fix the problems at the caret or selection, and the preferred fix comes first.
 - Language servers can change several files at once, such as an import fix or an organized import list.
+- The Windows installer asks a running Mayoi to quit, and Windows Security is less likely to flag it as a virus.
 - Review comment cards and the editor's edge as text scrolls sideways take the theme's shadow, lighter on light windows.
 - Issue and pull request tabs show their shapes while GitHub is read, and a signed-out gh offers **Sign In…**.
 - Settings menus, toasts and switches cast the editor's shadows, and the Claude theme outlines the shortcut dialog.
