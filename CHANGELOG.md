@@ -3,7 +3,7 @@
 The update window shows the section of the version it offers. Every release
 needs a `## <version>` section here, or its build fails.
 
-## 0.23.12
+## Unreleased
 
 - Moving or selecting by word stops after the punctuation that follows a word instead of skipping it.
 - `Alt` double-click on a word selects it as another cursor.
@@ -89,6 +89,9 @@ needs a `## <version>` section here, or its build fails.
 - **Go → Show Code Actions** (`⌘.`) lists the quick fixes and refactorings of the file's language servers.
 - Code actions fix the problems at the caret or selection, and the preferred fix comes first.
 - Language servers can change several files at once, such as an import fix or an organized import list.
+
+## 0.23.12
+
 - The Windows installer asks a running Mayoi to quit, and Windows Security is less likely to flag it as a virus.
 - Review comment cards and the editor's edge as text scrolls sideways take the theme's shadow, lighter on light windows.
 - Issue and pull request tabs show their shapes while GitHub is read, and a signed-out gh offers **Sign In…**.
